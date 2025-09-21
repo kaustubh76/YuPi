@@ -214,10 +214,10 @@ contract OrderProtocol is Ownable{
 
     /**
      * @notice Creates a new order
-     * @param _amount The amount of the asset to be traded
-     * @param _startPrice The starting price of the order
+     * @param _amount The amount of the asset to be traded 
+     * @param _startPrice The starting price of the order (18 decimals)
      * @param _token the address of the token to be traded
-     * @param _endPrice The ending price of the order
+     * @param _endPrice The ending price of the order (18 decimals)
      * @param _recipientUpiAddress The UPI address of the recipient to whom the payment is to be made
      */
     function createOrder(

@@ -20,16 +20,6 @@ contract MakerRegistryTest is Test {
     string public constant NEW_UPI = "newuser@gpay";
     string public constant NEW_PROOF = "newpassport789";
 
-    // Helper function to manually set s_isRegistered since the contract has a bug
-    function _forceRegisterMaker(address maker, string memory proof, bool isForeigner) internal {
-        makerRegistry.registerMaker(proof, maker, isForeigner);
-        // Manually set s_isRegistered using vm.store since the contract doesn't do it
-        // s_isRegistered is at slot 4 according to forge inspect
-        // For mappings, the slot is keccak256(abi.encode(key, slot))
-        bytes32 slot = keccak256(abi.encode(maker, uint256(4)));
-        vm.store(address(makerRegistry), slot, bytes32(uint256(1)));
-    }
-
     function setUp() public {
         owner = address(this);
         user1 = makeAddr("user1");
@@ -67,11 +57,9 @@ contract MakerRegistryTest is Test {
     function test_RegisterMaker_DomesticMaker_Success() public {
         makerRegistry.registerMaker(UPI_ADDRESS, domesticMaker, false);
 
-        // Note: The contract has a bug - s_isRegistered is never set to true
-        // But isMaker() checks s_isRegistered, so it will return false
-        // This test documents the actual behavior
-        assertFalse(makerRegistry.isMaker(domesticMaker)); // Bug: should be true
-        assertFalse(makerRegistry.s_isRegistered(domesticMaker)); // Bug: should be true
+        // The contract is now fixed - s_isRegistered should be set to true
+        assertTrue(makerRegistry.isMaker(domesticMaker)); // Fixed: now returns true
+        assertTrue(makerRegistry.s_isRegistered(domesticMaker)); // Fixed: now returns true
         assertFalse(makerRegistry.s_isForiegner(domesticMaker));
         assertEq(makerRegistry.s_upiAddress(domesticMaker), UPI_ADDRESS);
         assertEq(makerRegistry.s_proof(domesticMaker), "");
@@ -80,9 +68,9 @@ contract MakerRegistryTest is Test {
     function test_RegisterMaker_ForeignMaker_Success() public {
         makerRegistry.registerMaker(IDENTITY_PROOF, foreignMaker, true);
 
-        // Note: The contract has a bug - s_isRegistered is never set to true
-        assertFalse(makerRegistry.isMaker(foreignMaker)); // Bug: should be true
-        assertFalse(makerRegistry.s_isRegistered(foreignMaker)); // Bug: should be true
+        // The contract is now fixed - s_isRegistered should be set to true
+        assertTrue(makerRegistry.isMaker(foreignMaker)); // Fixed: now returns true
+        assertTrue(makerRegistry.s_isRegistered(foreignMaker)); // Fixed: now returns true
         assertTrue(makerRegistry.s_isForiegner(foreignMaker));
         assertEq(makerRegistry.s_proof(foreignMaker), IDENTITY_PROOF);
         assertEq(makerRegistry.s_upiAddress(foreignMaker), "");
@@ -99,30 +87,21 @@ contract MakerRegistryTest is Test {
     }
 
     function test_RegisterMaker_AlreadyRegistered_Domestic() public {
-        // Note: This test documents the bug - the AlreadyRegistered check never works
-        // because s_isRegistered is never set to true in registerMaker
+        // The contract is now fixed - AlreadyRegistered check works properly
         makerRegistry.registerMaker(UPI_ADDRESS, maker1, false);
 
-        // This should revert but won't due to the bug
+        // This should now revert because s_isRegistered is properly set
+        vm.expectRevert(MakerRegistry.MakerRegistry__AlreadyRegistered.selector);
         makerRegistry.registerMaker(NEW_UPI, maker1, false);
-
-        // The second registration overwrites the first one
-        assertEq(makerRegistry.s_upiAddress(maker1), NEW_UPI);
     }
 
     function test_RegisterMaker_AlreadyRegistered_Foreign() public {
-        // Note: This test documents multiple bugs in the contract
+        // The contract is now fixed - AlreadyRegistered check works properly
         makerRegistry.registerMaker(IDENTITY_PROOF, maker1, true);
 
-        // This should revert but won't due to s_isRegistered bug
+        // This should now revert because s_isRegistered is properly set
+        vm.expectRevert(MakerRegistry.MakerRegistry__AlreadyRegistered.selector);
         makerRegistry.registerMaker(UPI_ADDRESS, maker1, false);
-
-        // The second registration changes the UPI but doesn't reset the foreign flag
-        // This is another bug - s_isForiegner should be set to false but isn't
-        assertEq(makerRegistry.s_upiAddress(maker1), UPI_ADDRESS);
-        assertTrue(makerRegistry.s_isForiegner(maker1)); // Bug: should be false
-        // s_proof still contains the old value
-        assertEq(makerRegistry.s_proof(maker1), IDENTITY_PROOF);
     }
 
     function test_RegisterMaker_OnlyOwner() public {
@@ -150,8 +129,8 @@ contract MakerRegistryTest is Test {
 
     // Test what happens when we try to register an already "registered" maker
     function test_RegisterMaker_AlreadyRegistered_WithHelperRegistration() public {
-        // Use helper to properly set s_isRegistered to simulate correct behavior
-        _forceRegisterMaker(maker1, UPI_ADDRESS, false);
+        // Register maker normally (contract is now fixed)
+        makerRegistry.registerMaker(UPI_ADDRESS, maker1, false);
 
         // Now the AlreadyRegistered check should work
         vm.expectRevert(MakerRegistry.MakerRegistry__AlreadyRegistered.selector);
@@ -163,8 +142,8 @@ contract MakerRegistryTest is Test {
     //////////////////////////////////////////////
 
     function test_EditMaker_UpdateDomesticMaker() public {
-        // Register domestic maker using helper
-        _forceRegisterMaker(domesticMaker, UPI_ADDRESS, false);
+        // Register domestic maker normally
+        makerRegistry.registerMaker(UPI_ADDRESS, domesticMaker, false);
 
         // Edit the maker's UPI
         makerRegistry.editMaker(domesticMaker, NEW_UPI);
@@ -176,8 +155,8 @@ contract MakerRegistryTest is Test {
     }
 
     function test_EditMaker_UpdateForeignMaker() public {
-        // Register foreign maker using helper
-        _forceRegisterMaker(foreignMaker, IDENTITY_PROOF, true);
+        // Register foreign maker normally
+        makerRegistry.registerMaker(IDENTITY_PROOF, foreignMaker, true);
 
         // Edit the maker's proof
         makerRegistry.editMaker(foreignMaker, NEW_PROOF);
@@ -189,8 +168,8 @@ contract MakerRegistryTest is Test {
     }
 
     function test_EditMaker_DeregisterMaker_EmptyString() public {
-        // Register maker using helper
-        _forceRegisterMaker(domesticMaker, UPI_ADDRESS, false);
+        // Register maker normally
+        makerRegistry.registerMaker(UPI_ADDRESS, domesticMaker, false);
 
         // Deregister by passing empty string
         makerRegistry.editMaker(domesticMaker, "");
@@ -204,8 +183,8 @@ contract MakerRegistryTest is Test {
     }
 
     function test_EditMaker_DeregisterForeignMaker() public {
-        // Register foreign maker using helper
-        _forceRegisterMaker(foreignMaker, IDENTITY_PROOF, true);
+        // Register foreign maker normally
+        makerRegistry.registerMaker(IDENTITY_PROOF, foreignMaker, true);
 
         // Deregister
         makerRegistry.editMaker(foreignMaker, "");
@@ -229,8 +208,8 @@ contract MakerRegistryTest is Test {
     }
 
     function test_EditMaker_OnlyOwner() public {
-        // Register maker first using helper
-        _forceRegisterMaker(maker1, UPI_ADDRESS, false);
+        // Register maker first normally
+        makerRegistry.registerMaker(UPI_ADDRESS, maker1, false);
 
         // Try to edit as non-owner
         vm.prank(user1);
@@ -246,8 +225,8 @@ contract MakerRegistryTest is Test {
     //////////////////////////////////////////////
 
     function test_GetProof_DomesticMaker() public {
-        // Register domestic maker using helper
-        _forceRegisterMaker(domesticMaker, UPI_ADDRESS, false);
+        // Register domestic maker normally
+        makerRegistry.registerMaker(UPI_ADDRESS, domesticMaker, false);
 
         (string memory proof, bool isForeigner) = makerRegistry.getProof(domesticMaker);
 
@@ -256,8 +235,8 @@ contract MakerRegistryTest is Test {
     }
 
     function test_GetProof_ForeignMaker() public {
-        // Register foreign maker using helper
-        _forceRegisterMaker(foreignMaker, IDENTITY_PROOF, true);
+        // Register foreign maker normally
+        makerRegistry.registerMaker(IDENTITY_PROOF, foreignMaker, true);
 
         (string memory proof, bool isForeigner) = makerRegistry.getProof(foreignMaker);
 
@@ -271,8 +250,8 @@ contract MakerRegistryTest is Test {
     }
 
     function test_GetProof_AfterEdit() public {
-        // Register and edit domestic maker using helper
-        _forceRegisterMaker(domesticMaker, UPI_ADDRESS, false);
+        // Register and edit domestic maker normally
+        makerRegistry.registerMaker(UPI_ADDRESS, domesticMaker, false);
         makerRegistry.editMaker(domesticMaker, NEW_UPI);
 
         (string memory proof, bool isForeigner) = makerRegistry.getProof(domesticMaker);
@@ -292,9 +271,9 @@ contract MakerRegistryTest is Test {
     }
 
     function test_IsMaker_RegisteredMakers() public {
-        // Register both types using helper
-        _forceRegisterMaker(domesticMaker, UPI_ADDRESS, false);
-        _forceRegisterMaker(foreignMaker, IDENTITY_PROOF, true);
+        // Register both types normally
+        makerRegistry.registerMaker(UPI_ADDRESS, domesticMaker, false);
+        makerRegistry.registerMaker(IDENTITY_PROOF, foreignMaker, true);
 
         assertTrue(makerRegistry.isMaker(domesticMaker));
         assertTrue(makerRegistry.isMaker(foreignMaker));
@@ -302,8 +281,8 @@ contract MakerRegistryTest is Test {
     }
 
     function test_IsMaker_AfterDeregistration() public {
-        // Register then deregister using helper
-        _forceRegisterMaker(domesticMaker, UPI_ADDRESS, false);
+        // Register then deregister normally
+        makerRegistry.registerMaker(UPI_ADDRESS, domesticMaker, false);
         assertTrue(makerRegistry.isMaker(domesticMaker));
 
         makerRegistry.editMaker(domesticMaker, "");
@@ -340,11 +319,11 @@ contract MakerRegistryTest is Test {
     //////////////////////////////////////////////
 
     function test_Integration_CompleteWorkflow() public {
-        // Register domestic maker using helper
-        _forceRegisterMaker(domesticMaker, UPI_ADDRESS, false);
+        // Register domestic maker normally
+        makerRegistry.registerMaker(UPI_ADDRESS, domesticMaker, false);
 
-        // Register foreign maker using helper
-        _forceRegisterMaker(foreignMaker, IDENTITY_PROOF, true);
+        // Register foreign maker normally
+        makerRegistry.registerMaker(IDENTITY_PROOF, foreignMaker, true);
 
         // Verify both registrations
         assertTrue(makerRegistry.isMaker(domesticMaker));
@@ -370,8 +349,8 @@ contract MakerRegistryTest is Test {
     }
 
     function test_Integration_TypeSwitching_NotPossible() public {
-        // Register as domestic maker using helper
-        _forceRegisterMaker(maker1, UPI_ADDRESS, false);
+        // Register as domestic maker normally
+        makerRegistry.registerMaker(UPI_ADDRESS, maker1, false);
         assertFalse(makerRegistry.s_isForiegner(maker1));
 
         // Try to switch to foreign type by editing - should not change type
@@ -384,8 +363,8 @@ contract MakerRegistryTest is Test {
     }
 
     function test_Integration_OwnershipTransferWithMakers() public {
-        // Register makers as original owner using helper
-        _forceRegisterMaker(domesticMaker, UPI_ADDRESS, false);
+        // Register makers as original owner normally
+        makerRegistry.registerMaker(UPI_ADDRESS, domesticMaker, false);
 
         // Transfer ownership
         makerRegistry.transferOwnership(user1);
@@ -439,8 +418,8 @@ contract MakerRegistryTest is Test {
         vm.assume(bytes(initialProof).length < 1000);
         vm.assume(bytes(newProof).length < 1000);
 
-        // Register maker first using helper
-        _forceRegisterMaker(maker, initialProof, isForeigner);
+        // Register maker first normally
+        makerRegistry.registerMaker(initialProof, maker, isForeigner);
 
         // Edit maker
         makerRegistry.editMaker(maker, newProof);
@@ -465,8 +444,8 @@ contract MakerRegistryTest is Test {
         vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, nonOwner));
         makerRegistry.registerMaker(UPI_ADDRESS, maker, false);
 
-        // Register maker as owner first using helper
-        _forceRegisterMaker(maker, UPI_ADDRESS, false);
+        // Register maker as owner first normally
+        makerRegistry.registerMaker(UPI_ADDRESS, maker, false);
 
         // Non-owner cannot edit maker
         vm.prank(nonOwner);
@@ -503,8 +482,8 @@ contract MakerRegistryTest is Test {
     }
 
     function test_Gas_EditMaker() public {
-        // Setup using helper
-        _forceRegisterMaker(domesticMaker, UPI_ADDRESS, false);
+        // Setup normally
+        makerRegistry.registerMaker(UPI_ADDRESS, domesticMaker, false);
 
         uint256 gasBefore = gasleft();
         makerRegistry.editMaker(domesticMaker, NEW_UPI);
@@ -526,7 +505,7 @@ contract MakerRegistryTest is Test {
             longProof = string.concat(longProof, longProof);
         }
 
-        _forceRegisterMaker(maker1, longProof, false);
+        makerRegistry.registerMaker(longProof, maker1, false);
         (string memory retrievedProof,) = makerRegistry.getProof(maker1);
         assertEq(retrievedProof, longProof);
     }
@@ -534,7 +513,7 @@ contract MakerRegistryTest is Test {
     function test_EdgeCase_SpecialCharacters() public {
         string memory specialProof = "user@bank!@#$%^&*()_+-=[]{}|;:,.<>?";
 
-        _forceRegisterMaker(maker1, specialProof, false);
+        makerRegistry.registerMaker(specialProof, maker1, false);
         (string memory retrievedProof,) = makerRegistry.getProof(maker1);
         assertEq(retrievedProof, specialProof);
     }
@@ -542,7 +521,7 @@ contract MakerRegistryTest is Test {
     function test_EdgeCase_UnicodeCharacters() public {
         string memory unicodeProof = unicode"用户@银行";
 
-        _forceRegisterMaker(maker1, unicodeProof, false);
+        makerRegistry.registerMaker(unicodeProof, maker1, false);
         (string memory retrievedProof,) = makerRegistry.getProof(maker1);
         assertEq(retrievedProof, unicodeProof);
     }
@@ -552,28 +531,31 @@ contract MakerRegistryTest is Test {
     //////////////////////////////////////////////
 
     function test_BugDocumentation_RegisterMakerDoesNotSetIsRegistered() public {
-        // This test documents the bug in the contract
+        // This test previously documented a bug that has now been fixed
         makerRegistry.registerMaker(UPI_ADDRESS, maker1, false);
 
-        // The bug: s_isRegistered is never set to true
-        assertFalse(makerRegistry.s_isRegistered(maker1)); // Should be true but isn't
-        assertFalse(makerRegistry.isMaker(maker1)); // Returns false due to the bug
+        // The bug has been fixed: s_isRegistered is now set to true
+        assertTrue(makerRegistry.s_isRegistered(maker1)); // Fixed: now returns true
+        assertTrue(makerRegistry.isMaker(maker1)); // Fixed: now returns true
 
-        // But the data is stored correctly
+        // And the data is still stored correctly
         assertEq(makerRegistry.s_upiAddress(maker1), UPI_ADDRESS);
         assertFalse(makerRegistry.s_isForiegner(maker1));
     }
 
     function test_BugDocumentation_CannotUseOtherFunctionsWithoutManualFix() public {
-        // Register a maker normally (with bug)
+        // This test previously documented a bug that has now been fixed
+        // Register a maker normally (bug is now fixed)
         makerRegistry.registerMaker(UPI_ADDRESS, maker1, false);
 
-        // Cannot get proof because s_isRegistered is false
-        vm.expectRevert(MakerRegistry.MakerRegistry__MakerNotRegisteredYet.selector);
-        makerRegistry.getProof(maker1);
+        // Can now get proof because s_isRegistered is properly set
+        (string memory proof, bool isForeigner) = makerRegistry.getProof(maker1);
+        assertEq(proof, UPI_ADDRESS);
+        assertFalse(isForeigner);
 
-        // Cannot edit because s_isRegistered is false
-        vm.expectRevert(MakerRegistry.MakerRegistry__MakerNotRegisteredYet.selector);
+        // Can now edit because s_isRegistered is properly set
         makerRegistry.editMaker(maker1, NEW_UPI);
+        (string memory updatedProof,) = makerRegistry.getProof(maker1);
+        assertEq(updatedProof, NEW_UPI);
     }
 }

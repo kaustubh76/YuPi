@@ -12,13 +12,18 @@ import {
 } from '@tanstack/react-query'
 import { defineChain } from 'viem'
 
-// Define Worldchain Sepolia chain using viem's defineChain
+// Define Worldchain Sepolia chain using viem's defineChain with multiple RPC endpoints
 export const worldchainSepolia = defineChain({
   id: 4801,
   name: 'Worldchain Sepolia',
   nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 },
   rpcUrls: {
-    default: { http: ['https://worldchain-sepolia.gateway.tenderly.co'] },
+    default: { 
+      http: [
+        'https://worldchain-sepolia.gateway.tenderly.co',
+        'https://worldchain-sepolia.g.alchemy.com/v2/demo', // Backup RPC
+      ] 
+    },
   },
   blockExplorers: {
     default: {
@@ -36,7 +41,29 @@ const config = getDefaultConfig({
   ssr: true,
 })
 
-const queryClient = new QueryClient()
+// Configure QueryClient with aggressive caching and retry logic
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes - data stays fresh longer
+      gcTime: 1000 * 60 * 10, // 10 minutes - keep in cache longer
+      retry: (failureCount, error: any) => {
+        // Don't retry on rate limit errors initially, wait longer
+        if (error?.code === -32603 || error?.message?.includes('rate limit')) {
+          return failureCount < 2 // Only retry twice for rate limits
+        }
+        return failureCount < 3
+      },
+      retryDelay: (attemptIndex, error: any) => {
+        // Exponential backoff with longer delays for rate limits
+        const baseDelay = error?.code === -32603 ? 5000 : 1000 // 5s for rate limits, 1s for others
+        return Math.min(1000 * (2 ** attemptIndex), 30000) + baseDelay
+      },
+      refetchOnWindowFocus: false, // Reduce unnecessary refetches
+      refetchOnMount: false, // Don't refetch if data is still fresh
+    },
+  },
+})
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
