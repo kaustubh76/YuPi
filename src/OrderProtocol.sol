@@ -3,6 +3,7 @@
 pragma solidity ^0.8.20;
 
 import {IResolverRegistry} from "./interface/IResolverRegistry.sol";
+import {IMakerRegistry} from "./interface/IMakerRegistry.sol";
 
 /**
  * @title OrderProtocol
@@ -71,19 +72,21 @@ contract OrderProtocol {
     error OrderProtocol__OrderNotAcceptedYet();
     error OrderProtocol__AlreadyFullfilled();
     error OrderProtocol__MaxFullfillmentTimeReached();
+    error OrderProtocol__NotAMaker();
 
     // Order structure
     struct Order{
-        address maker;
-        address taker;
-        uint256 amount;
-        uint256 startPrice;
-        uint256 acceptedPrice;
-        uint256 endPrice;
-        uint256 startTime;
-        uint256 acceptedTime;
-        bool accepted;
-        bool fullfilled;
+        address maker; // the order maker, one paying using the app
+        address taker; // the order taker, one accepting the order in the dutch auction
+        string recipientUpiAddress; // the UPI address of the recipient to whom the payment is to be made
+        uint256 amount; // the amount of the asset to be traded
+        uint256 startPrice; // the starting price of the order
+        uint256 acceptedPrice; // the price at which the order was accepted
+        uint256 endPrice; // the ending price of the order
+        uint256 startTime; // the time at which the order was created
+        uint256 acceptedTime; // the time at which the order was accepted
+        bool accepted; // whether the order has been accepted
+        bool fullfilled; // whether the order has been fullfilled
     }
 
     // State Variables
@@ -98,6 +101,7 @@ contract OrderProtocol {
     address public i_relayerAddress; // address of the relayer 
     uint16 public immutable i_resolverFee; // fee percentage (in basis points) charged by the resolver for
     uint256 public immutable i_maxFullfillmentTime;  // maximum time duration within which an accepted order must be fulfilled + a buffer time for relayer to verify proof before calling (30-40 seconds)
+    address public i_makerRegistry; // address of the MakerRegistry contract
 
     // Events
 
@@ -123,11 +127,11 @@ contract OrderProtocol {
 
     /**
      * 
-     * Reverts if the caller is not a registered resolver
+     * Reverts if the caller is not a registered maker
      */
-    modifier onlyResolver() {
-        if(!IResolverRegistry(i_resolverRegistry).isResolver(msg.sender)) {
-            revert OrderProtocol__NotAResolver();
+    modifier onlyMaker() {
+        if(!IMakerRegistry(i_makerRegistry).isMaker(msg.sender)) {
+            revert OrderProtocol__NotAMaker();
         }
         _;
     }
@@ -165,19 +169,22 @@ contract OrderProtocol {
      * @param _relayerAddress Address of the relayer (if any)
      * @param _maxFullfillmentTime Maximum time duration within which an accepted order must be fulfilled
      * @param _resolverFee Fee percentage (in basis points) charged by the resolver for
+     * @param _makerRegistry Address of the MakerRegistry contract
      */
     constructor(
         uint256 _maxOrderTime,
         address _resolverRegistry,
         address _relayerAddress,
         uint256 _maxFullfillmentTime,
-        uint16 _resolverFee
+        uint16 _resolverFee,
+        address _makerRegistry
     ) {
         i_maxOrderTime = _maxOrderTime;
         i_resolverRegistry = _resolverRegistry;
         i_relayerAddress = _relayerAddress;
         i_maxFullfillmentTime = _maxFullfillmentTime;
         i_resolverFee = _resolverFee;
+        i_makerRegistry = _makerRegistry;
     }
 
     // Functions
@@ -187,12 +194,14 @@ contract OrderProtocol {
      * @param _amount The amount of the asset to be traded
      * @param _startPrice The starting price of the order
      * @param _endPrice The ending price of the order
+     * @param _recipientUpiAddress The UPI address of the recipient to whom the payment is to be made
      */
     function createOrder(
         uint256 _amount,
         uint256 _startPrice,
-        uint256 _endPrice
-    ) public returns (bytes32 orderId) {
+        uint256 _endPrice,
+        string memory _recipientUpiAddress
+    ) public onlyMaker returns (bytes32 orderId) {
         if(_amount == 0) {
             revert OrderProtocol__InvalidAmount();
         }
@@ -207,6 +216,7 @@ contract OrderProtocol {
         Order memory newOrder = Order({
             maker: msg.sender,
             taker: address(0),
+            recipientUpiAddress: _recipientUpiAddress,
             amount: _amount,
             startPrice: _startPrice,
             acceptedPrice: 0,
@@ -233,6 +243,7 @@ contract OrderProtocol {
      * @param _orderId The ID of the order to be accepted
      * @param _acceptedPrice The price at which the order is accepted
      * @param _taker The address of the taker accepting the order
+     * @dev the resolver first accepts the order off-chain in the dutch auction, as soon as accepted this funciton is called by the relayer
      */
     function acceptOrder(
         bytes32 _orderId,
@@ -246,11 +257,14 @@ contract OrderProtocol {
         if(order.fullfilled) {
             revert OrderProtocol__AlreadyFullfilled();
         }
-        if(_taker == address(0)) {
+        if(order.maker == address(0)) {
             revert OrderProtocol__OrderDoesNotExists();
         }
         if(_acceptedPrice < order.startPrice || _acceptedPrice > order.endPrice) {
             revert OrderProtocol__InvalidPrice();
+        }
+        if(!IResolverRegistry(i_resolverRegistry).isResolver(_taker)) {
+            revert OrderProtocol__NotAResolver();
         }
         
         order.taker = _taker;
@@ -267,6 +281,14 @@ contract OrderProtocol {
         );
     }
 
+    /**
+     * 
+     * @param _orderId The ID of the order to be fulfilled
+     * @param _proof The transaction proof generated by the RazorPayX API
+     * @dev the resolver when the payment is done, submits the proof generated by the RazorPayX payout API to the relayer
+     * @dev relayer then verifies the proof off-chain and if it is valid, then it calls this function to mark the order as fulfilled
+     * @dev the proof is stored on-chain for record-keeping
+     */
     function fullfillOrder(
         bytes32 _orderId,
         string memory _proof
@@ -279,7 +301,6 @@ contract OrderProtocol {
             revert OrderProtocol__AlreadyFullfilled();
         }
         if(block.timestamp > order.acceptedTime + i_maxFullfillmentTime) {
-
             revert OrderProtocol__MaxFullfillmentTimeReached();
         }
         order.fullfilled = true;
@@ -291,7 +312,7 @@ contract OrderProtocol {
     /* Getter Functions */
 
     /**
-     * 
+     * @notice Get the details of an order
      * @param _orderId The ID of the order to be fetched
      */
     function getOrder(bytes32 _orderId) public view returns (Order memory) {
@@ -299,7 +320,7 @@ contract OrderProtocol {
     }
 
     /**
-     * 
+     * @notice Get all orders created by a specific maker
      * @param _maker The address of the maker whose orders are to be fetched
      */
     function getOrdersByMaker(address _maker) public view returns (Order[] memory) {
@@ -312,7 +333,7 @@ contract OrderProtocol {
     }
 
     /**
-     * 
+     * @notice Get all orders created by a specific taker
      * @param _taker The address of the taker whose orders are to be fetched
      */
     function getOrdersByTaker(address _taker) public view returns (Order[] memory) {
