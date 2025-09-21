@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity  ^0.8.20;
 
-import {Script} from "../lib/forge-std/src/Script.sol";
+import {Script, console} from "../lib/forge-std/src/Script.sol";
 import {HelperConfig} from "./HelperConfig.s.sol";
 import {OrderProtocol} from "../src/OrderProtocol.sol";
 import {MakerRegistry} from "../src/MakerRegistry.sol";
@@ -34,5 +34,9 @@ contract DeployOrderProtocol is Script {
             address(makerRegistry)
         );
         vm.stopBroadcast();
+
+        console.log("Order Protocol deployed to:", address(orderProtocol));
+        console.log("Maker Registry deployed to:", address(makerRegistry));
+        console.log("Resolver Registry deployed to:", address(resolverRegistry));
     }
 }
