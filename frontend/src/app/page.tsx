@@ -4,6 +4,8 @@ import { useState } from 'react';
 import MakerTab from '@/components/MakerTab';
 import ResolverTab from '@/components/ResolverTab';
 import AdminTab from '@/components/AdminTab';
+import { WalletConnection } from '@/components/WalletConnection';
+import { NetworkValidation } from '@/components/NetworkValidation';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('maker');
@@ -15,36 +17,42 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-center mb-8 text-gray-800">
-          Order Protocol Dashboard
-        </h1>
-        
-        {/* Tab Navigation */}
-        <div className="flex justify-center mb-8">
-          <div className="bg-white rounded-lg shadow-md p-1 inline-flex">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-6 py-3 rounded-md font-medium transition-all ${
-                  activeTab === tab.id
-                    ? 'bg-blue-500 text-white shadow-md'
-                    : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+    <NetworkValidation>
+      <div className="min-h-screen bg-gray-50">
+        <div className="container mx-auto px-4 py-6">
+          {/* Header with Wallet Connection */}
+          <div className="flex justify-between items-center mb-8">
+            <h1 className="text-3xl font-bold text-gray-800">
+              Order Protocol Dashboard
+            </h1>
+            <WalletConnection />
+          </div>
+          
+          {/* Tab Navigation */}
+          <div className="flex justify-center mb-8">
+            <div className="bg-white rounded-lg shadow-md p-1 inline-flex">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-6 py-3 rounded-md font-medium transition-all ${
+                    activeTab === tab.id
+                      ? 'bg-blue-500 text-white shadow-md'
+                      : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Tab Content */}
+          <div className="bg-white rounded-lg shadow-lg p-6">
+            {tabs.find(tab => tab.id === activeTab)?.component}
           </div>
         </div>
-
-        {/* Tab Content */}
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          {tabs.find(tab => tab.id === activeTab)?.component}
-        </div>
       </div>
-    </div>
+    </NetworkValidation>
   );
 }
