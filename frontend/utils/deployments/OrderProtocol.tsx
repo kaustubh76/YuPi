@@ -1,4 +1,4 @@
-const OrderProtocolAddress = "0xB39F0F6eD29B4502c199171E2d483fCe05E0f5b2";
+const OrderProtocolAddress = "0xC3dd62f9EE406b43A2f463b3a59BEcDC1579933b";
 
 const OrderProtocolAbi = [
         {

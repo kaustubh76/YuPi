@@ -23,6 +23,11 @@ export default function AdminTab() {
     address: ''
   });
 
+  // Token Management Form State
+  const [tokenForm, setTokenForm] = useState({
+    address: ''
+  });
+
   // Search Forms State
   const [searchMakerAddress, setSearchMakerAddress] = useState('');
   const [searchResolverAddress, setSearchResolverAddress] = useState('');
@@ -39,6 +44,8 @@ export default function AdminTab() {
     deleteMaker,
     addResolver,
     removeResolver,
+    addToken,
+    removeToken,
     isPending,
     error: contractError,
     isSuccess,
@@ -86,6 +93,15 @@ export default function AdminTab() {
     clearError(); // Clear errors when user starts typing
   };
 
+  const handleTokenInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setTokenForm(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    clearError(); // Clear errors when user starts typing
+  };
+
   const handleRegisterMaker = async () => {
     clearError();
     
@@ -107,8 +123,8 @@ export default function AdminTab() {
       );
       
       setMakerForm({ address: '', isIndian: true, identityProof: '' });
-    } catch (err: any) {
-      handleError(err);
+    } catch (err: unknown) {
+      handleError(err as Error);
     }
   };
 
@@ -128,8 +144,8 @@ export default function AdminTab() {
     try {
       await addResolver(resolverForm.address);
       setResolverForm({ address: '' });
-    } catch (err: any) {
-      handleError(err);
+    } catch (err: unknown) {
+      handleError(err as Error);
     }
   };
 
@@ -145,8 +161,8 @@ export default function AdminTab() {
       await editMaker(searchMakerAddress, editingMakerProof);
       setEditingMakerProof('');
       setIsEditingProof(false);
-    } catch (err: any) {
-      handleError(err);
+    } catch (err: unknown) {
+      handleError(err as Error);
     }
   };
 
@@ -156,8 +172,8 @@ export default function AdminTab() {
     clearError();
     try {
       await deleteMaker(searchMakerAddress);
-    } catch (err: any) {
-      handleError(err);
+    } catch (err: unknown) {
+      handleError(err as Error);
     }
   };
 
@@ -167,8 +183,52 @@ export default function AdminTab() {
     clearError();
     try {
       await removeResolver(searchResolverAddress);
-    } catch (err: any) {
-      handleError(err);
+    } catch (err: unknown) {
+      handleError(err as Error);
+    }
+  };
+
+  const handleAddToken = async () => {
+    clearError();
+    
+    if (!tokenForm.address) {
+      handleError({ message: 'Please enter token address', type: 'error' });
+      return;
+    }
+    
+    if (!isAddress(tokenForm.address)) {
+      handleError({ message: 'Invalid token address format', type: 'error' });
+      return;
+    }
+
+    try {
+      await addToken(tokenForm.address);
+      setTokenForm({ address: '' });
+    } catch (err: unknown) {
+      handleError(err as Error);
+    }
+  };
+
+  const handleRemoveToken = async () => {
+    clearError();
+    
+    if (!tokenForm.address) {
+      handleError({ message: 'Please enter token address', type: 'error' });
+      return;
+    }
+    
+    if (!isAddress(tokenForm.address)) {
+      handleError({ message: 'Invalid token address format', type: 'error' });
+      return;
+    }
+
+    if (!confirm('Are you sure you want to remove this token from supported tokens?')) return;
+
+    try {
+      await removeToken(tokenForm.address);
+      setTokenForm({ address: '' });
+    } catch (err: unknown) {
+      handleError(err as Error);
     }
   };
 
@@ -176,7 +236,8 @@ export default function AdminTab() {
     { id: 'register-maker', label: 'Register Maker' },
     { id: 'manage-makers', label: 'Manage Makers' },
     { id: 'register-resolver', label: 'Register Resolver' },
-    { id: 'manage-resolvers', label: 'Manage Resolvers' }
+    { id: 'manage-resolvers', label: 'Manage Resolvers' },
+    { id: 'manage-tokens', label: 'Manage Tokens' }
   ];
 
   if (!isConnected) {
@@ -524,6 +585,71 @@ export default function AdminTab() {
           {searchResolverAddress && !isAddress(searchResolverAddress) && (
             <p className="text-red-500 text-sm">Invalid address format</p>
           )}
+        </div>
+      )}
+
+      {/* Manage Tokens Section */}
+      {activeSection === 'manage-tokens' && (
+        <div className="max-w-2xl">
+          <h3 className="text-lg font-semibold mb-4 text-gray-700">Manage Supported Tokens</h3>
+          
+          <div className="space-y-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Token Contract Address
+              </label>
+              <input
+                type="text"
+                name="address"
+                value={tokenForm.address}
+                onChange={handleTokenInputChange}
+                placeholder="Enter token contract address"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              {tokenForm.address && !isAddress(tokenForm.address) && (
+                <p className="text-red-500 text-sm mt-1">Invalid address format</p>
+              )}
+            </div>
+
+            <div className="flex gap-4">
+              <button
+                onClick={handleAddToken}
+                disabled={isPending || !tokenForm.address || !isAddress(tokenForm.address)}
+                className="bg-green-500 text-white px-6 py-2 rounded-lg hover:bg-green-600 transition-colors disabled:bg-gray-300"
+              >
+                {isPending ? 'Adding...' : 'Add Token'}
+              </button>
+              
+              <button
+                onClick={handleRemoveToken}
+                disabled={isPending || !tokenForm.address || !isAddress(tokenForm.address)}
+                className="bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600 transition-colors disabled:bg-gray-300"
+              >
+                {isPending ? 'Removing...' : 'Remove Token'}
+              </button>
+            </div>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <h4 className="font-medium text-blue-800 mb-2">Quick Add - Known Tokens</h4>
+              <p className="text-sm text-blue-700 mb-3">MockUSDC (for testing): 0x32B9dB3C79340317b5F9A33eD2c599e63380283C</p>
+              <button
+                onClick={() => setTokenForm({ address: '0x32B9dB3C79340317b5F9A33eD2c599e63380283C' })}
+                className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+              >
+                Fill MockUSDC Address
+              </button>
+            </div>
+
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+              <h4 className="font-medium text-gray-800 mb-2">Instructions</h4>
+              <ul className="text-sm text-gray-600 space-y-1">
+                <li>• <strong>Add Token:</strong> Makes the token available for order creation</li>
+                <li>• <strong>Remove Token:</strong> Prevents new orders with this token (existing orders unaffected)</li>
+                <li>• Only contract owner can manage supported tokens</li>
+                <li>• Users must approve tokens before creating orders</li>
+              </ul>
+            </div>
+          </div>
         </div>
       )}
     </div>

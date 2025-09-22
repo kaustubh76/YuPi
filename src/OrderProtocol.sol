@@ -6,65 +6,66 @@ import {IResolverRegistry} from "./interface/IResolverRegistry.sol";
 import {IMakerRegistry} from "./interface/IMakerRegistry.sol";
 import {Ownable} from "../lib/openzeppelin-contracts/contracts/access/Ownable.sol";
 import {IERC20} from "../lib/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "../lib/openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 
 /**
  * @title OrderProtocol
  * @author Yug Agarwal
- * @dev 
- *                                                                         
-                         .            .                                   .#                        
-                       +#####+---+###+#############+-                  -+###.                       
-                       +###+++####+##-+++++##+++##++####+-.         -+###+++                        
-                       +#########.-#+--+####++###- -########+---+++#####+++                         
-                       +#######+#+++--+####+-..-+-.###+++########+-++###++.                         
-                      +######.     +#-#####+-.-------+############+++####-                          
-                     +####++...     ########-++-        +##########++++++.                          
-                    -#######-+.    .########+++          -++######+++-                               
-                    #++########--+-+####++++-- . ..    .-#++--+##+####.                              
-                   -+++++++++#####---###---.----###+-+########..-+#++##-                            
-                   ++###+++++#####-..---.. .+##++++#++#++-+--.   .-++++#                             
-                  .###+.  .+#+-+###+ ..    +##+##+#++----...---.  .-+--+.                            
-                  ###+---------+####+   -####+-.......    ...--++.  .---.                           
-                 -#++++-----#######+-  .-+###+.... .....      .-+##-.  .                            
-                 ##+++###++######++-.   .--+---++---........  ...---.  .                            
-                -####+-+#++###++-.        .--.--...-----.......--..... .                            
-                +######+++###+--..---.....  ...---------------.. .. .  .                            
-               .-#########+#+++--++--------......----++--.--.  .--+---.                             
-                -+++########++--++++----------------------.--+++--+++--                             
-           .######-.-++++###+----------------------..---++--++-+++---..                             
-           -##########-------+-----------------------+-++-++----..----+----+#####++--..             
-           -#############+..  ..--..----------.....-+++++++++++++++++##################+.           
-           --+++++#########+-   . ....  ....... -+++++++++++++++++++############-.----+##-          
-           -----....-+#######+-             .. -+++++++++++++++++++++##+######+.       +++.         
-           --------.....---+#####+--......----.+++++++++++++++++++++##+-+++##+.        -++-         
-           -------...   .--++++++---.....-----.+++++++++++++++++++++++. -+++##-        .---         
-           #################+--.....-------.  .+++++++++++++++++++++-       -+-.       .---         
-           +#########++++-.. .......-+--..--++-++++++++++++++++++++-         .-... ....----         
-           -#####++---..   .--       -+++-.  ..+++++++++++++++++++--        .-+-......-+---         
-           +####+---...    -+#-   .  --++++-. .+++++++++++++++++++---        --        -+--         
-           ++++++++++--....-++.--++--.--+++++-.+++++++++++++++++++---. .......         ----         
-          .--++#########++-.--.+++++--++++###+-++++++++++++++++++++----   .-++-        ----         
-           .-+#############+-.++#+-+-++#######-++++++++++++++++++++----   -++++-      ..---         
-          .---+############+.+###++--++#####++-+++++++++++++++++++++-------++++-........-+-         
-           --+-+##########-+######+++++-++++++-++++++++++++++++++++++-----.----.......---+-         
-          .--+---#######..+#######+++++++--+++-+++++++++++++++++++++++-----------------+++-         
-          .++--..-+##-.-########+++++---++ .+-.+++++++++++++++++++++++++++++++++++---+++++-         
-          -+++. ..-..-+#########++-++--..--....+++++++++++++++++++++++++++++++++++++++++++-         
-          -++-......-+++############++++----- .+++++++++++++++++++++++++++++++++++++++++++-         
-          +##-.....---+#######+####+####+--++-.+++++++++++++++++++++++++++++++++++++++++++-         
-         .#+++-...-++######++-+-----..----++##-+++++++++++++++++++++++++++++++++++++++++++-         
-         .+++--------+##----+------+-..----+++-+++++++++++++++++++++++++++++++++++++++++++-         
-          ----.-----+++-+-...------++-----...--+++++++++++++++++++++++++++++++++++++++++++-         
-         .-..-.--.----..--.... ....++--.  ....-+++++++++++++++++++++++++++++++++++++++++++-         
-          -----------.---..--..   ..+.  . ... .+++++++++++++++++++++++++++++++++++++++++++-         
-        .+#+#+---####+-.    .....--...   .    .+++++++++++++++++++++++++++++++++++++++++++-         
-        -+++++#++++++++.    ..-...--.. ..     .+++++++++++++++++++++++++++++++++++++++++++-         
-        ++++++-------++--   . ....--.. . . .. .+++++++++++++++++++++++++-+----------...             
-        -++++--++++.------......-- ...  ..  . .---------------...                                   
-        -++-+####+++---..-.........                                                                  
-          .....                                                                                      
+ * @dev
+ *
+ *                          .            .                                   .#                        
+ *                        +#####+---+###+#############+-                  -+###.                       
+ *                        +###+++####+##-+++++##+++##++####+-.         -+###+++                        
+ *                        +#########.-#+--+####++###- -########+---+++#####+++                         
+ *                        +#######+#+++--+####+-..-+-.###+++########+-++###++.                         
+ *                       +######.     +#-#####+-.-------+############+++####-                          
+ *                      +####++...     ########-++-        +##########++++++.                          
+ *                     -#######-+.    .########+++          -++######+++-                               
+ *                     #++########--+-+####++++-- . ..    .-#++--+##+####.                              
+ *                    -+++++++++#####---###---.----###+-+########..-+#++##-                            
+ *                    ++###+++++#####-..---.. .+##++++#++#++-+--.   .-++++#                             
+ *                   .###+.  .+#+-+###+ ..    +##+##+#++----...---.  .-+--+.                            
+ *                   ###+---------+####+   -####+-.......    ...--++.  .---.                           
+ *                  -#++++-----#######+-  .-+###+.... .....      .-+##-.  .                            
+ *                  ##+++###++######++-.   .--+---++---........  ...---.  .                            
+ *                 -####+-+#++###++-.        .--.--...-----.......--..... .                            
+ *                 +######+++###+--..---.....  ...---------------.. .. .  .                            
+ *                .-#########+#+++--++--------......----++--.--.  .--+---.                             
+ *                 -+++########++--++++----------------------.--+++--+++--                             
+ *            .######-.-++++###+----------------------..---++--++-+++---..                             
+ *            -##########-------+-----------------------+-++-++----..----+----+#####++--..             
+ *            -#############+..  ..--..----------.....-+++++++++++++++++##################+.           
+ *            --+++++#########+-   . ....  ....... -+++++++++++++++++++############-.----+##-          
+ *            -----....-+#######+-             .. -+++++++++++++++++++++##+######+.       +++.         
+ *            --------.....---+#####+--......----.+++++++++++++++++++++##+-+++##+.        -++-         
+ *            -------...   .--++++++---.....-----.+++++++++++++++++++++++. -+++##-        .---         
+ *            #################+--.....-------.  .+++++++++++++++++++++-       -+-.       .---         
+ *            +#########++++-.. .......-+--..--++-++++++++++++++++++++-         .-... ....----         
+ *            -#####++---..   .--       -+++-.  ..+++++++++++++++++++--        .-+-......-+---         
+ *            +####+---...    -+#-   .  --++++-. .+++++++++++++++++++---        --        -+--         
+ *            ++++++++++--....-++.--++--.--+++++-.+++++++++++++++++++---. .......         ----         
+ *           .--++#########++-.--.+++++--++++###+-++++++++++++++++++++----   .-++-        ----         
+ *            .-+#############+-.++#+-+-++#######-++++++++++++++++++++----   -++++-      ..---         
+ *           .---+############+.+###++--++#####++-+++++++++++++++++++++-------++++-........-+-         
+ *            --+-+##########-+######+++++-++++++-++++++++++++++++++++++-----.----.......---+-         
+ *           .--+---#######..+#######+++++++--+++-+++++++++++++++++++++++-----------------+++-         
+ *           .++--..-+##-.-########+++++---++ .+-.+++++++++++++++++++++++++++++++++++---+++++-         
+ *           -+++. ..-..-+#########++-++--..--....+++++++++++++++++++++++++++++++++++++++++++-         
+ *           -++-......-+++############++++----- .+++++++++++++++++++++++++++++++++++++++++++-         
+ *           +##-.....---+#######+####+####+--++-.+++++++++++++++++++++++++++++++++++++++++++-         
+ *          .#+++-...-++######++-+-----..----++##-+++++++++++++++++++++++++++++++++++++++++++-         
+ *          .+++--------+##----+------+-..----+++-+++++++++++++++++++++++++++++++++++++++++++-         
+ *           ----.-----+++-+-...------++-----...--+++++++++++++++++++++++++++++++++++++++++++-         
+ *          .-..-.--.----..--.... ....++--.  ....-+++++++++++++++++++++++++++++++++++++++++++-         
+ *           -----------.---..--..   ..+.  . ... .+++++++++++++++++++++++++++++++++++++++++++-         
+ *         .+#+#+---####+-.    .....--...   .    .+++++++++++++++++++++++++++++++++++++++++++-         
+ *         -+++++#++++++++.    ..-...--.. ..     .+++++++++++++++++++++++++++++++++++++++++++-         
+ *         ++++++-------++--   . ....--.. . . .. .+++++++++++++++++++++++++-+----------...             
+ *         -++++--++++.------......-- ...  ..  . .---------------...                                   
+ *         -++-+####+++---..-.........                                                                  
+ *           .....
  */
-contract OrderProtocol is Ownable{
+contract OrderProtocol is Ownable {
     error OrderProtocol__InvalidAmount();
     error OrderProtocol__InvalidPrice();
     error OrderProtocol__NotAResolver();
@@ -78,7 +79,7 @@ contract OrderProtocol is Ownable{
     error OrderProtocol__InvalidToken();
 
     // Order structure
-    struct Order{
+    struct Order {
         address maker; // the order maker, one paying using the app
         address taker; // the order taker, one accepting the order in the dutch auction
         string recipientUpiAddress; // the UPI address of the recipient to whom the payment is to be made
@@ -103,61 +104,78 @@ contract OrderProtocol is Ownable{
     uint256 public s_orderCount; // total number of orders created
     uint256 public immutable i_maxOrderTime; // maximum time duration for which an order is valid to be accepted (5-10)
     address public i_resolverRegistry; // address of the ResolverRegistry contract
-    address public i_relayerAddress; // address of the relayer 
+    address public i_relayerAddress; // address of the relayer
     uint16 public immutable i_resolverFee; // fee percentage (in basis points) charged by the resolver for
-    uint256 public immutable i_maxFullfillmentTime;  // maximum time duration within which an accepted order must be fulfilled + a buffer time for relayer to verify proof before calling (30-40 seconds)
+    uint256 public immutable i_maxFullfillmentTime; // maximum time duration within which an accepted order must be fulfilled + a buffer time for relayer to verify proof before calling (30-40 seconds)
     address public i_makerRegistry; // address of the MakerRegistry contract
 
-    uint256 public constant PRECISION = 1e18; // precision for price calculations
+    uint256 public constant PRECISION = 1e18; // precision for price calculations (INR amounts and prices are in 18 decimals)
+
+    // Helper Functions
+
+    /**
+     * @notice Calculate the amount of tokens needed for a given INR amount and price
+     * @param _inrAmount The INR amount in 18 decimals
+     * @param _priceInrPerToken The price of token in INR (18 decimals)
+     * @param _token The token address to get decimals
+     * @return The amount of tokens in the token's native decimals
+     */
+    function _calculateTokenAmount(uint256 _inrAmount, uint256 _priceInrPerToken, address _token)
+        private
+        view
+        returns (uint256)
+    {
+        uint8 tokenDecimals = IERC20Metadata(_token).decimals();
+        // Formula: tokenAmount = (inrAmount * 10^tokenDecimals) / priceInrPerToken
+        // This gives us the token amount in the token's native decimals
+        return (_inrAmount * (10 ** tokenDecimals)) / _priceInrPerToken;
+    }
+
+    /**
+     * @notice Calculate resolver fee for a given token amount
+     * @param _tokenAmount The token amount in token's native decimals
+     * @return The resolver fee amount in token's native decimals
+     */
+    function _calculateResolverFee(uint256 _tokenAmount) private view returns (uint256) {
+        return (_tokenAmount * i_resolverFee) / 10000;
+    }
 
     // Events
 
-    event OrderCreated(
-        bytes32 indexed orderId,
-        address indexed maker,
-        uint256 amount
-    );
+    event OrderCreated(bytes32 indexed orderId, address indexed maker, uint256 amount);
 
-    event OrderAccepted(
-        bytes32 indexed orderId,
-        address indexed taker,
-        uint256 acceptedPrice
-    );
+    event OrderAccepted(bytes32 indexed orderId, address indexed taker, uint256 acceptedPrice);
 
-    event OrderFullfilled(
-        bytes32 indexed orderId,
-        address indexed taker,
-        string proof
-    );
-    event OrderFailed(
-        bytes32 indexed orderId,
-        address indexed maker
-    );
+    event OrderFullfilled(bytes32 indexed orderId, address indexed taker, string proof);
+    event OrderFailed(bytes32 indexed orderId, address indexed maker);
 
     // Modifiers
 
     /**
-     * 
+     *
      * Reverts if the caller is not a registered maker
      */
     modifier onlyMaker() {
-        if(!IMakerRegistry(i_makerRegistry).isMaker(msg.sender)) {
+        if (!IMakerRegistry(i_makerRegistry).isMaker(msg.sender)) {
             revert OrderProtocol__NotAMaker();
         }
         _;
     }
 
     /**
-     * 
+     *
      * @param _orderId The ID of the order to be checked
      */
     modifier orderShouldNotBeExpired(bytes32 _orderId) {
         Order memory order = s_orderIdToOrder[_orderId];
-        if(order.fullfilled) revert OrderProtocol__AlreadyFullfilled();
-        if(block.timestamp > order.startTime + i_maxOrderTime) {
-            uint256 _totalAmountPaidByMakerWithoutFees = (order.amount * PRECISION / order.endPrice); // amount of tokens paid by maker excluding resolver fee
-            uint256 _totalAmountPaidByMakerWithFees = _totalAmountPaidByMakerWithoutFees + (_totalAmountPaidByMakerWithoutFees * i_resolverFee) / 10000; // total amount paid by maker including resolver fee
-            IERC20(order.token).transfer(order.maker, _totalAmountPaidByMakerWithFees);
+        if (order.fullfilled) revert OrderProtocol__AlreadyFullfilled();
+        if (block.timestamp > order.startTime + i_maxOrderTime) {
+            // Calculate refund amount - what was originally paid by maker
+            uint256 totalTokenAmountPaid = _calculateTokenAmount(order.amount, order.endPrice, order.token);
+            uint256 resolverFeeAmountPaid = _calculateResolverFee(totalTokenAmountPaid);
+            uint256 totalRefundAmount = totalTokenAmountPaid + resolverFeeAmountPaid;
+
+            IERC20(order.token).transfer(order.maker, totalRefundAmount);
             order.fullfilled = true;
             s_orderIdToOrder[_orderId] = order;
             return;
@@ -166,11 +184,11 @@ contract OrderProtocol is Ownable{
     }
 
     /**
-     * 
+     *
      * Reverts if the caller is not the relayer
      */
     modifier relayerOnly() {
-        if(msg.sender != i_relayerAddress) {
+        if (msg.sender != i_relayerAddress) {
             revert OrderProtocol__NotRelayer();
         }
         _;
@@ -214,11 +232,15 @@ contract OrderProtocol is Ownable{
 
     /**
      * @notice Creates a new order
-     * @param _amount The amount of the asset to be traded 
-     * @param _startPrice The starting price of the order (18 decimals)
-     * @param _token the address of the token to be traded
-     * @param _endPrice The ending price of the order (18 decimals)
+     * @param _amount The amount of INR to be paid (in 18 decimals, e.g., 100 INR = 100 * 1e18)
+     * @param _startPrice The starting price of the order in INR per token (18 decimals, e.g., 90 INR/USDC = 90 * 1e18)
+     * @param _token The address of the token to be traded (e.g., USDC, ETH)
+     * @param _endPrice The ending price of the order in INR per token (18 decimals, e.g., 80 INR/USDC = 80 * 1e18)
      * @param _recipientUpiAddress The UPI address of the recipient to whom the payment is to be made
+     * @dev The function calculates token amount based on the token's actual decimals:
+     *      - For USDC (6 decimals): 100 INR at 80 INR/USDC = (100 * 1e18 * 1e6) / (80 * 1e18) = 1.25 * 1e6 USDC
+     *      - For ETH (18 decimals): 100 INR at 80 INR/ETH = (100 * 1e18 * 1e18) / (80 * 1e18) = 1.25 * 1e18 ETH
+     *      - Resolver fee is calculated on top of the token amount
      */
     function createOrder(
         uint256 _amount,
@@ -227,21 +249,26 @@ contract OrderProtocol is Ownable{
         uint256 _endPrice,
         string memory _recipientUpiAddress
     ) public onlyMaker returns (bytes32 orderId) {
-        if(_amount == 0) {
+        if (_amount == 0) {
             revert OrderProtocol__InvalidAmount();
         }
-        if(_startPrice == 0 || _endPrice == 0) {
+        if (_startPrice == 0 || _endPrice == 0) {
             revert OrderProtocol__InvalidPrice();
         }
-        if(_startPrice <= _endPrice) {
+        if (_startPrice <= _endPrice) {
             revert OrderProtocol__InvalidPrice();
         }
-        if(!s_supportedTokens[_token]) {
+        if (!s_supportedTokens[_token]) {
             revert OrderProtocol__InvalidToken();
         }
 
-        uint256 totalAmount = _amount * PRECISION / _endPrice; // amount of tokens to be paid at the start
-        uint256 totalPayableAmount = totalAmount + (totalAmount * i_resolverFee) / 10000; // total amount including resolver fee
+        // Calculate token amount needed at the end price (worst case scenario)
+        uint256 totalTokenAmount = _calculateTokenAmount(_amount, _endPrice, _token);
+        // Calculate resolver fee
+        uint256 resolverFeeAmount = _calculateResolverFee(totalTokenAmount);
+        // Total amount to be paid by maker (including resolver fee)
+        uint256 totalPayableAmount = totalTokenAmount + resolverFeeAmount;
+
         IERC20(_token).transferFrom(msg.sender, address(this), totalPayableAmount);
 
         orderId = keccak256(abi.encodePacked(msg.sender, _amount, s_orderCount));
@@ -264,11 +291,7 @@ contract OrderProtocol is Ownable{
         s_orderIdToOrder[orderId] = newOrder;
         s_makerToOrderIds[msg.sender].push(orderId);
 
-        emit OrderCreated(
-            orderId,
-            msg.sender,
-            _amount
-        );
+        emit OrderCreated(orderId, msg.sender, _amount);
     }
 
     /**
@@ -278,28 +301,28 @@ contract OrderProtocol is Ownable{
      * @param _taker The address of the taker accepting the order
      * @dev the resolver first accepts the order off-chain in the dutch auction, as soon as accepted this funciton is called by the relayer
      */
-    function acceptOrder(
-        bytes32 _orderId,
-        uint256 _acceptedPrice,
-        address _taker
-    ) orderShouldNotBeExpired(_orderId) relayerOnly public {
+    function acceptOrder(bytes32 _orderId, uint256 _acceptedPrice, address _taker)
+        public
+        orderShouldNotBeExpired(_orderId)
+        relayerOnly
+    {
         Order memory order = s_orderIdToOrder[_orderId];
-        if(order.accepted) {
+        if (order.accepted) {
             revert OrderProtocol__AlreadyAccepted();
         }
-        if(order.fullfilled) {
+        if (order.fullfilled) {
             revert OrderProtocol__AlreadyFullfilled();
         }
-        if(order.maker == address(0)) {
+        if (order.maker == address(0)) {
             revert OrderProtocol__OrderDoesNotExists();
         }
-        if(_acceptedPrice > order.startPrice || _acceptedPrice < order.endPrice) {
+        if (_acceptedPrice > order.startPrice || _acceptedPrice < order.endPrice) {
             revert OrderProtocol__InvalidPrice();
         }
-        if(!IResolverRegistry(i_resolverRegistry).isResolver(_taker)) {
+        if (!IResolverRegistry(i_resolverRegistry).isResolver(_taker)) {
             revert OrderProtocol__NotAResolver();
         }
-        
+
         order.taker = _taker;
         order.acceptedPrice = _acceptedPrice;
         order.acceptedTime = block.timestamp;
@@ -307,57 +330,66 @@ contract OrderProtocol is Ownable{
         s_orderIdToOrder[_orderId] = order;
         s_takerToOrderIds[_taker].push(_orderId);
 
-        emit OrderAccepted(
-            _orderId,
-            _taker,
-            _acceptedPrice
-        );
+        emit OrderAccepted(_orderId, _taker, _acceptedPrice);
     }
 
     /**
-     * 
+     *
      * @param _orderId The ID of the order to be fulfilled
      * @param _proof The transaction proof generated by the RazorPayX API is empty if the payment failed
      * @dev the resolver when the payment is done, submits the proof generated by the RazorPayX payout API to the relayer
      * @dev relayer then verifies the proof off-chain and if it is valid, then it calls this function to mark the order as fulfilled
      * @dev the proof is stored on-chain for record-keeping
      */
-    function fullfillOrder(
-        bytes32 _orderId,
-        string memory _proof
-    ) public relayerOnly {
+    function fullfillOrder(bytes32 _orderId, string memory _proof) public relayerOnly {
         Order memory order = s_orderIdToOrder[_orderId];
-        if(!order.accepted) {
+        if (!order.accepted) {
             revert OrderProtocol__OrderNotAcceptedYet();
         }
-        if(order.fullfilled) {
+        if (order.fullfilled) {
             revert OrderProtocol__AlreadyFullfilled();
         }
-        if(block.timestamp > order.acceptedTime + i_maxFullfillmentTime || bytes(_proof).length == 0) {
-            uint256 _totalAmountPaidByMakerWithoutFees = (order.amount * PRECISION / order.endPrice); // amount of tokens paid by maker excluding resolver fee
-            uint256 _totalAmountPaidByMakerWithFees = _totalAmountPaidByMakerWithoutFees + (_totalAmountPaidByMakerWithoutFees * i_resolverFee) / 10000; // total amount paid by maker including resolver fee
-            IERC20(order.token).transfer(order.maker, _totalAmountPaidByMakerWithFees);
+        if (block.timestamp > order.acceptedTime + i_maxFullfillmentTime || bytes(_proof).length == 0) {
+            // Payment failed or timed out - refund the maker
+            uint256 totalTokenAmountPaid = _calculateTokenAmount(order.amount, order.endPrice, order.token);
+            uint256 resolverFeeAmountPaid = _calculateResolverFee(totalTokenAmountPaid);
+            uint256 totalRefundAmount = totalTokenAmountPaid + resolverFeeAmountPaid;
+
+            IERC20(order.token).transfer(order.maker, totalRefundAmount);
             order.fullfilled = true;
             s_orderIdToOrder[_orderId] = order;
-            
+
             emit OrderFailed(_orderId, order.maker);
             return;
         }
 
-        uint256 totalAmountToBePaidToResolver = order.amount * PRECISION / order.acceptedPrice; // amount of tokens to be paid to the resolver
-        uint256 totalPayableAmountToResolver = totalAmountToBePaidToResolver + (totalAmountToBePaidToResolver * i_resolverFee) / 10000; // total amount to the resolver including resolver fee
-        IERC20(order.token).transferFrom(msg.sender, address(this), totalPayableAmountToResolver);
+        // Calculate how much tokens the resolver should get at the accepted price
+        uint256 resolverTokenAmount = _calculateTokenAmount(order.amount, order.acceptedPrice, order.token);
+        uint256 resolverFeeAmount = _calculateResolverFee(resolverTokenAmount);
+        uint256 totalAmountToResolver = resolverTokenAmount + resolverFeeAmount;
 
-        uint256 totalAmountPaidByMakerWithoutFees = (order.amount * PRECISION / order.endPrice); // amount of tokens paid by maker excluding resolver fee
-        uint256 totalAmountPaidByMakerWithFees = totalAmountPaidByMakerWithoutFees + (totalAmountPaidByMakerWithoutFees * i_resolverFee) / 10000; // total amount paid by maker including resolver fee
-        uint256 amountToBeReturnedToMaker = totalAmountPaidByMakerWithFees - totalAmountToBePaidToResolver; // amount to be returned to the maker
-        if(amountToBeReturnedToMaker > 0) 
-            IERC20(order.token).transfer(order.maker, amountToBeReturnedToMaker);
+        // Transfer tokens to resolver (this should be done by the protocol, not requiring resolver to pay)
+        // Note: The current implementation seems incorrect as it asks resolver to pay tokens
+        // The resolver should receive tokens for completing the payment, not pay more tokens
+
+        // Calculate what the maker originally paid
+        uint256 makerOriginalTokenAmount = _calculateTokenAmount(order.amount, order.endPrice, order.token);
+        uint256 makerOriginalFeeAmount = _calculateResolverFee(makerOriginalTokenAmount);
+        uint256 makerTotalPaid = makerOriginalTokenAmount + makerOriginalFeeAmount;
+
+        // Resolver gets the tokens they deserve + fee
+        IERC20(order.token).transfer(order.taker, totalAmountToResolver);
+
+        // Return remaining tokens to maker (if any)
+        uint256 amountToReturnToMaker = makerTotalPaid - totalAmountToResolver;
+        if (amountToReturnToMaker > 0) {
+            IERC20(order.token).transfer(order.maker, amountToReturnToMaker);
+        }
 
         s_orderIdToProof[_orderId] = _proof;
         order.fullfilled = true;
         s_orderIdToOrder[_orderId] = order;
-        
+
         emit OrderFullfilled(_orderId, order.taker, _proof);
     }
 

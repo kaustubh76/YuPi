@@ -47,16 +47,18 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 1000 * 60 * 5, // 5 minutes - data stays fresh longer
       gcTime: 1000 * 60 * 10, // 10 minutes - keep in cache longer
-      retry: (failureCount, error: any) => {
+      retry: (failureCount, error: Error) => {
         // Don't retry on rate limit errors initially, wait longer
-        if (error?.code === -32603 || error?.message?.includes('rate limit')) {
+        const err = error as Error & { code?: number }
+        if (err?.code === -32603 || err?.message?.includes('rate limit')) {
           return failureCount < 2 // Only retry twice for rate limits
         }
         return failureCount < 3
       },
-      retryDelay: (attemptIndex, error: any) => {
+      retryDelay: (attemptIndex, error: Error) => {
         // Exponential backoff with longer delays for rate limits
-        const baseDelay = error?.code === -32603 ? 5000 : 1000 // 5s for rate limits, 1s for others
+        const err = error as Error & { code?: number }
+        const baseDelay = err?.code === -32603 ? 5000 : 1000 // 5s for rate limits, 1s for others
         return Math.min(1000 * (2 ** attemptIndex), 30000) + baseDelay
       },
       refetchOnWindowFocus: false, // Reduce unnecessary refetches
@@ -67,7 +69,7 @@ const queryClient = new QueryClient({
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <WagmiProvider config={config as any}>
+    <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
         <RainbowKitProvider>
           {children}

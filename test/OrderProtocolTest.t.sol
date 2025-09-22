@@ -7,14 +7,28 @@ import {MakerRegistry} from "../src/MakerRegistry.sol";
 import {ResolverRegistry} from "../src/ResolverRegistry.sol";
 import {Ownable} from "../lib/openzeppelin-contracts/contracts/access/Ownable.sol";
 import {ERC20Mock} from "../lib/openzeppelin-contracts/contracts/mocks/token/ERC20Mock.sol";
+import {IERC20Metadata} from "../lib/openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+
+// Custom mock token that supports different decimals
+contract MockTokenWithDecimals is ERC20Mock {
+    uint8 private _decimals;
+
+    constructor(uint8 decimals_) ERC20Mock() {
+        _decimals = decimals_;
+    }
+
+    function decimals() public view override returns (uint8) {
+        return _decimals;
+    }
+}
 
 contract OrderProtocolTest is Test {
     // Contract instances
     OrderProtocol public orderProtocol;
     MakerRegistry public makerRegistry;
     ResolverRegistry public resolverRegistry;
-    ERC20Mock public mockToken;
-    ERC20Mock public mockToken2;
+    MockTokenWithDecimals public mockToken; // 6 decimals (USDC-like)
+    MockTokenWithDecimals public mockToken2; // 18 decimals (ETH-like)
 
     // Test addresses
     address public owner;
@@ -35,11 +49,25 @@ contract OrderProtocolTest is Test {
     string public constant UPI_ADDRESS = "user@paytm";
     string public constant UPI_ADDRESS_2 = "user2@gpay";
     string public constant PAYMENT_PROOF = "razorpay_payout_123456";
-    uint256 public constant TOKEN_SUPPLY = 1_000_000 * 1e18;
+    uint256 public constant TOKEN_SUPPLY = 1_000_000 * 1e18; // Use 18 decimals for supply calculation
     uint256 public constant TEST_AMOUNT = 1000 * 1e18; // 1000 INR
     uint256 public constant START_PRICE = 200 * 1e18; // 200 INR per token (Dutch auction starts high)
     uint256 public constant END_PRICE = 100 * 1e18; // 100 INR per token (Dutch auction ends low)
     uint256 public constant ACCEPTED_PRICE = 150 * 1e18; // 150 INR per token (between start and end)
+
+    // Helper functions to mirror the contract's calculation logic
+    function _calculateTokenAmount(uint256 _inrAmount, uint256 _priceInrPerToken, address _token)
+        private
+        view
+        returns (uint256)
+    {
+        uint8 tokenDecimals = IERC20Metadata(_token).decimals();
+        return (_inrAmount * (10 ** tokenDecimals)) / _priceInrPerToken;
+    }
+
+    function _calculateResolverFee(uint256 _tokenAmount) private view returns (uint256) {
+        return (_tokenAmount * resolverFee) / 10000;
+    }
 
     function setUp() public {
         // Setup test addresses
@@ -52,9 +80,11 @@ contract OrderProtocolTest is Test {
         user1 = makeAddr("user1");
         user2 = makeAddr("user2");
 
-        // Deploy mock tokens
-        mockToken = new ERC20Mock();
-        mockToken2 = new ERC20Mock();
+        // Deploy mock tokens with different decimals
+        // mockToken: 6 decimals (USDC-like)
+        // mockToken2: 18 decimals (ETH-like)
+        mockToken = new MockTokenWithDecimals(6);
+        mockToken2 = new MockTokenWithDecimals(18);
 
         // Set configuration values first
         maxOrderTime = 15 seconds;
@@ -208,8 +238,10 @@ contract OrderProtocolTest is Test {
 
     function test_CreateOrder_Success() public {
         uint256 initialTokenBalance = mockToken.balanceOf(maker1);
-        uint256 expectedTokenAmount = TEST_AMOUNT * orderProtocol.PRECISION() / END_PRICE;
-        uint256 expectedFee = expectedTokenAmount * resolverFee / 10000;
+
+        // Calculate expected amounts using the same logic as the contract
+        uint256 expectedTokenAmount = _calculateTokenAmount(TEST_AMOUNT, END_PRICE, address(mockToken));
+        uint256 expectedFee = _calculateResolverFee(expectedTokenAmount);
         uint256 expectedTotal = expectedTokenAmount + expectedFee;
 
         vm.prank(maker1);
@@ -432,6 +464,7 @@ contract OrderProtocolTest is Test {
     }
 
     function test_AcceptOrder_ExpiredOrder() public {
+        uint256 initialBalance = mockToken.balanceOf(maker1);
         bytes32 orderId = _createBasicOrder(maker1, address(mockToken));
 
         // Fast forward past max order time
@@ -446,6 +479,9 @@ contract OrderProtocolTest is Test {
         assertTrue(order.fullfilled);
         // Order should NOT be accepted since it expired
         assertFalse(order.accepted);
+
+        // Maker should get full refund
+        assertEq(mockToken.balanceOf(maker1), initialBalance);
     }
 
     //////////////////////////////////////////////
@@ -454,6 +490,9 @@ contract OrderProtocolTest is Test {
 
     function test_FulfillOrder_Success() public {
         bytes32 orderId = _createBasicOrder(maker1, address(mockToken));
+
+        uint256 initialResolverBalance = mockToken.balanceOf(resolver1);
+        uint256 initialMakerBalance = mockToken.balanceOf(maker1);
 
         // Accept order
         vm.prank(orderProtocol.i_relayerAddress());
@@ -469,6 +508,16 @@ contract OrderProtocolTest is Test {
 
         // Verify proof is stored
         assertEq(orderProtocol.s_orderIdToProof(orderId), PAYMENT_PROOF);
+
+        // Verify resolver received tokens (they should get tokens at accepted price + fee)
+        uint256 expectedResolverTokens = _calculateTokenAmount(TEST_AMOUNT, ACCEPTED_PRICE, address(mockToken));
+        uint256 expectedResolverFee = _calculateResolverFee(expectedResolverTokens);
+        uint256 expectedTotalToResolver = expectedResolverTokens + expectedResolverFee;
+
+        assertEq(mockToken.balanceOf(resolver1), initialResolverBalance + expectedTotalToResolver);
+
+        // Verify maker got some refund (difference between what they paid and what resolver got)
+        assertTrue(mockToken.balanceOf(maker1) > initialMakerBalance);
     }
 
     function test_FulfillOrder_EmitsEvent() public {
@@ -538,9 +587,7 @@ contract OrderProtocolTest is Test {
         OrderProtocol.Order memory order = orderProtocol.getOrder(orderId);
         assertTrue(order.fullfilled);
 
-        // Maker should get refund
-        uint256 expectedRefund = TEST_AMOUNT * orderProtocol.PRECISION() / END_PRICE;
-        expectedRefund += expectedRefund * resolverFee / 10000;
+        // Maker should get full refund (back to initial balance)
         assertEq(mockToken.balanceOf(maker1), initialBalance);
     }
 
@@ -621,6 +668,7 @@ contract OrderProtocolTest is Test {
 
     function test_Integration_CompleteOrderLifecycle() public {
         uint256 makerInitialBalance = mockToken.balanceOf(maker1);
+        uint256 resolverInitialBalance = mockToken.balanceOf(resolver1);
 
         // 1. Create order
         bytes32 orderId = _createBasicOrder(maker1, address(mockToken));
@@ -641,7 +689,10 @@ contract OrderProtocolTest is Test {
         assertEq(order.acceptedPrice, ACCEPTED_PRICE);
         assertEq(orderProtocol.s_orderIdToProof(orderId), PAYMENT_PROOF);
 
-        // Verify maker got some tokens back (price difference)
+        // Verify resolver received tokens
+        assertTrue(mockToken.balanceOf(resolver1) > resolverInitialBalance);
+
+        // Verify maker got some tokens back (price difference refund)
         assertTrue(mockToken.balanceOf(maker1) > 0);
         assertTrue(mockToken.balanceOf(maker1) < makerInitialBalance);
     }
@@ -690,6 +741,23 @@ contract OrderProtocolTest is Test {
         OrderProtocol.Order memory order = orderProtocol.getOrder(orderId);
         assertEq(order.amount, smallAmount);
         assertEq(order.endPrice, highPrice - 1e18);
+    }
+
+    function test_TokenDecimalCalculations() public view {
+        // Test with 6-decimal token (mockToken)
+        uint256 token6Amount = _calculateTokenAmount(TEST_AMOUNT, END_PRICE, address(mockToken));
+        // For 1000 INR at 100 INR/token with 6 decimals: (1000 * 1e18 * 1e6) / (100 * 1e18) = 10 * 1e6 = 10,000,000 (10 tokens in 6-decimal format)
+
+        // Test with 18-decimal token (mockToken2)
+        uint256 token18Amount = _calculateTokenAmount(TEST_AMOUNT, END_PRICE, address(mockToken2));
+        // For 1000 INR at 100 INR/token with 18 decimals: (1000 * 1e18 * 1e18) / (100 * 1e18) = 10 * 1e18 = 10000000000000000000 (10 tokens in 18-decimal format)
+
+        // Both should represent 10 tokens but in different decimal formats
+        assertEq(token6Amount, 10 * 1e6); // 10 tokens with 6 decimals
+        assertEq(token18Amount, 10 * 1e18); // 10 tokens with 18 decimals
+
+        // Verify the ratio is correct (18-decimal amount should be 1e12 times larger)
+        assertEq(token18Amount / token6Amount, 1e12);
     }
 
     function test_EdgeCase_MaximumValues() public {
