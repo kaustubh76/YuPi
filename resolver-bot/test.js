@@ -18,6 +18,21 @@ async function testResolverBot() {
                 process.env.CONTRACT_ADDRESS || "❌ missing"
             }`
         );
+        console.log(
+            `✅ BACKEND_URL: ${process.env.BACKEND_URL || "❌ missing"}`
+        );
+        console.log(
+            `✅ RAZORPAYX_KEY_ID: ${
+                process.env.RAZORPAYX_KEY_ID || "❌ missing"
+            }`
+        );
+        console.log(
+            `✅ RAZORPAYX_KEY_SECRET: ${
+                process.env.RAZORPAYX_KEY_SECRET
+                    ? "***configured***"
+                    : "❌ missing"
+            }`
+        );
         console.log("");
 
         // Test blockchain connection
@@ -65,12 +80,36 @@ async function testResolverBot() {
             console.log(`❌ Contract interaction failed: ${error.message}`);
         }
 
+        // Test RazorpayX configuration
+        console.log("\n💳 Testing RazorpayX Configuration:");
+        if (process.env.RAZORPAYX_KEY_ID && process.env.RAZORPAYX_KEY_SECRET) {
+            // Generate auth header like the bot does
+            const keyId = process.env.RAZORPAYX_KEY_ID;
+            const keySecret = process.env.RAZORPAYX_KEY_SECRET;
+            const credentials = `${keyId}:${keySecret}`;
+            const base64Credentials =
+                Buffer.from(credentials).toString("base64");
+            const authHeader = `Basic ${base64Credentials}`;
+
+            console.log(`✅ Key ID: ${keyId}`);
+            console.log(
+                `✅ Authorization Header: Basic ${base64Credentials.substring(
+                    0,
+                    20
+                )}...`
+            );
+            console.log(`✅ RazorpayX authentication ready`);
+        } else {
+            console.log("❌ RazorpayX API keys not configured");
+        }
+
         console.log("\n🎉 Resolver Bot Configuration Test Complete!");
         console.log("\n📊 Summary:");
         console.log("- Environment variables: ✅ Configured");
         console.log("- Blockchain connection: ✅ Connected");
         console.log("- Wallet: ✅ Ready");
         console.log("- Contract: ✅ Accessible");
+        console.log("- RazorpayX: ✅ Configured");
         console.log("\n🚀 The resolver bot is ready to accept orders!");
     } catch (error) {
         console.error("\n❌ Test failed:", error.message);

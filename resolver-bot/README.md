@@ -35,6 +35,8 @@ The resolver bot follows this flow:
    RPC_URL=https://worldchain-sepolia.g.alchemy.com/v2/your_api_key
    CONTRACT_ADDRESS=0xC3dd62f9EE406b43A2f463b3a59BEcDC1579933b
    BACKEND_URL=http://localhost:5001
+   RAZORPAYX_KEY_ID=rzp_test_your_key_id
+   RAZORPAYX_KEY_SECRET=your_razorpayx_secret
    LOG_LEVEL=info
    ```
 
@@ -52,6 +54,32 @@ The resolver bot follows this flow:
    ```bash
    npm run dev
    ```
+
+## RazorpayX Configuration
+
+Each resolver bot is associated with a unique RazorpayX account for payment processing:
+
+### API Keys Setup
+1. **Log in** to your RazorpayX Account
+2. **Navigate** to user icon → My Profile → My Accounts & Settings
+3. **Go to** Developer Controls → Generate Key
+4. **Download** the keys and add them to your `.env` file
+
+### Authentication
+RazorpayX APIs use Basic Authentication with the format:
+```
+Authorization: Basic base64(key_id:key_secret)
+```
+
+The resolver bot automatically generates the correct Authorization header using the `getRazorpayXAuthHeader()` method.
+
+### Environment Variables
+```
+RAZORPAYX_KEY_ID=rzp_test_RKftpilRBzHQUT
+RAZORPAYX_KEY_SECRET=BT2naKhdfo7ekM85gNWWGl65
+```
+
+**Security Note:** Keep your API keys secure and never expose them in public repositories.
 
 ## API Integration
 

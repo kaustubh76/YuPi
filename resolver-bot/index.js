@@ -68,6 +68,8 @@ class ResolverBot {
             logger.info(`Wallet Address: ${this.wallet.address}`);
             logger.info(`Contract Address: ${process.env.CONTRACT_ADDRESS}`);
             logger.info(`Backend URL: ${process.env.BACKEND_URL}`);
+            logger.info(`RazorpayX Key ID: ${process.env.RAZORPAYX_KEY_ID}`);
+            logger.info(`RazorpayX configured: ✅`);
         } catch (error) {
             logger.error("Failed to initialize Resolver Bot:", error);
             throw error;
@@ -80,6 +82,8 @@ class ResolverBot {
             "RPC_URL",
             "CONTRACT_ADDRESS",
             "BACKEND_URL",
+            "RAZORPAYX_KEY_ID",
+            "RAZORPAYX_KEY_SECRET",
         ];
         for (const varName of requiredVars) {
             if (!process.env[varName]) {
@@ -129,6 +133,22 @@ class ResolverBot {
         );
 
         return acceptedPrice.toString();
+    }
+
+    /**
+     * Generate Authorization header for RazorpayX API calls
+     * Format: Basic base64(key_id:key_secret)
+     * @returns {string} Authorization header value
+     */
+    getRazorpayXAuthHeader() {
+        const keyId = process.env.RAZORPAYX_KEY_ID;
+        const keySecret = process.env.RAZORPAYX_KEY_SECRET;
+
+        // Create base64 encoded string of key_id:key_secret
+        const credentials = `${keyId}:${keySecret}`;
+        const base64Credentials = Buffer.from(credentials).toString("base64");
+
+        return `Basic ${base64Credentials}`;
     }
 
     async acceptOrder(orderId, acceptedPrice) {
