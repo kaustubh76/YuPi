@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Order = require("../models/Order");
+const axios = require("axios");
 const {
     createWalletClient,
     http,
@@ -9,6 +10,69 @@ const {
     createPublicClient,
 } = require("viem");
 const { privateKeyToAccount } = require("viem/accounts");
+
+// Store resolver callbacks (in production, use Redis or database)
+const resolverCallbacks = new Map();
+
+/**
+ * Register a resolver callback endpoint
+ * @param {string} resolverAddress - The resolver's address
+ * @param {string} callbackUrl - The callback URL for the resolver
+ */
+function registerResolverCallback(resolverAddress, callbackUrl) {
+    resolverCallbacks.set(resolverAddress.toLowerCase(), callbackUrl);
+    console.log(
+        `📡 Registered callback for resolver ${resolverAddress}: ${callbackUrl}`
+    );
+}
+
+/**
+ * Signal resolver that their order was accepted
+ * @param {string} orderId - The order ID
+ * @param {string} resolverAddress - The resolver's address
+ * @param {Object} details - Additional details about the acceptance
+ */
+async function signalResolverOrderAccepted(orderId, resolverAddress, details) {
+    try {
+        const callbackUrl = resolverCallbacks.get(
+            resolverAddress.toLowerCase()
+        );
+
+        if (!callbackUrl) {
+            console.log(
+                `No callback registered for resolver ${resolverAddress}`
+            );
+            return;
+        }
+
+        const signalPayload = {
+            type: "ORDER_ACCEPTED",
+            orderId,
+            resolverAddress,
+            timestamp: new Date().toISOString(),
+            details,
+        };
+
+        console.log(
+            `📡 Signaling resolver ${resolverAddress} about order ${orderId}...`
+        );
+
+        await axios.post(callbackUrl, signalPayload, {
+            timeout: 5000,
+            headers: {
+                "Content-Type": "application/json",
+            },
+        });
+
+        console.log(`✅ Successfully signaled resolver ${resolverAddress}`);
+    } catch (error) {
+        console.error(
+            `❌ Failed to signal resolver ${resolverAddress}:`,
+            error.message
+        );
+        throw error;
+    }
+}
 
 // Define Worldchain Sepolia chain
 const worldchainSepolia = {
@@ -110,6 +174,54 @@ const validateOrderData = (req, res, next) => {
 
     next();
 };
+
+// POST /api/orders/resolver/register - Register resolver callback endpoint
+router.post("/resolver/register", async (req, res) => {
+    try {
+        const { resolverAddress, callbackUrl } = req.body;
+
+        if (!resolverAddress || !/^0x[a-fA-F0-9]{40}$/.test(resolverAddress)) {
+            return res.status(400).json({
+                error: "Invalid resolverAddress",
+                message: "resolverAddress must be a valid Ethereum address",
+            });
+        }
+
+        if (!callbackUrl || typeof callbackUrl !== "string") {
+            return res.status(400).json({
+                error: "Invalid callbackUrl",
+                message: "callbackUrl is required and must be a string",
+            });
+        }
+
+        // Validate URL format
+        try {
+            new URL(callbackUrl);
+        } catch (e) {
+            return res.status(400).json({
+                error: "Invalid callbackUrl",
+                message: "callbackUrl must be a valid URL",
+            });
+        }
+
+        registerResolverCallback(resolverAddress, callbackUrl);
+
+        res.json({
+            success: true,
+            message: "Resolver callback registered successfully",
+            data: {
+                resolverAddress,
+                callbackUrl,
+            },
+        });
+    } catch (error) {
+        console.error("Error registering resolver callback:", error);
+        res.status(500).json({
+            error: "Failed to register resolver callback",
+            message: "An internal server error occurred",
+        });
+    }
+});
 
 // POST /api/orders - Create a new order record
 router.post("/", validateWalletAddress, validateOrderData, async (req, res) => {
@@ -468,6 +580,20 @@ router.post("/:orderId/accept", async (req, res) => {
                 console.warn(
                     `Could not update order status in database: ${dbError.message}`
                 );
+            }
+
+            // Signal back to the resolver that the order was accepted
+            try {
+                await signalResolverOrderAccepted(orderId, resolverAddress, {
+                    transactionHash: txHash,
+                    blockNumber: Number(receipt.blockNumber),
+                    acceptedPrice,
+                });
+            } catch (signalError) {
+                console.warn(
+                    `Failed to signal resolver: ${signalError.message}`
+                );
+                // Don't fail the response if signaling fails
             }
 
             res.json({
