@@ -17,12 +17,18 @@ const resolverCallbacks = new Map();
 /**
  * Register a resolver callback endpoint
  * @param {string} resolverAddress - The resolver's address
- * @param {string} callbackUrl - The callback URL for the resolver
+ * @param {string} callbackUrl - The callback URL
  */
 function registerResolverCallback(resolverAddress, callbackUrl) {
-    resolverCallbacks.set(resolverAddress.toLowerCase(), callbackUrl);
+    const normalizedAddress = resolverAddress.toLowerCase();
+    resolverCallbacks.set(normalizedAddress, callbackUrl);
     console.log(
-        `📡 Registered callback for resolver ${resolverAddress}: ${callbackUrl}`
+        `📡 Registered callback for resolver ${resolverAddress} (normalized: ${normalizedAddress}): ${callbackUrl}`
+    );
+    console.log(`📊 Total registered callbacks: ${resolverCallbacks.size}`);
+    console.log(
+        `📋 All registered resolvers:`,
+        Array.from(resolverCallbacks.keys())
     );
 }
 
@@ -34,13 +40,23 @@ function registerResolverCallback(resolverAddress, callbackUrl) {
  */
 async function signalResolverOrderAccepted(orderId, resolverAddress, details) {
     try {
-        const callbackUrl = resolverCallbacks.get(
-            resolverAddress.toLowerCase()
+        const normalizedAddress = resolverAddress.toLowerCase();
+        console.log(
+            `🔍 Looking up callback for resolver ${resolverAddress} (normalized: ${normalizedAddress})`
         );
+        console.log(
+            `📊 Currently registered callbacks: ${resolverCallbacks.size}`
+        );
+        console.log(
+            `📋 Registered resolvers:`,
+            Array.from(resolverCallbacks.keys())
+        );
+
+        const callbackUrl = resolverCallbacks.get(normalizedAddress);
 
         if (!callbackUrl) {
             console.log(
-                `No callback registered for resolver ${resolverAddress}`
+                `❌ No callback registered for resolver ${resolverAddress} (normalized: ${normalizedAddress})`
             );
             return;
         }
@@ -647,5 +663,434 @@ router.post("/:orderId/accept", async (req, res) => {
         });
     }
 });
+
+/**
+ * Fulfill order after payment verification
+ * POST /api/orders/:orderId/fulfill
+ */
+router.post("/:orderId/fulfill", async (req, res) => {
+    try {
+        const { orderId } = req.params;
+        const { transactionId, resolverAddress } = req.body;
+
+        console.log(`📤 Received fulfillment request for order: ${orderId}`);
+        console.log(`🔗 Transaction ID: ${transactionId}`);
+        console.log(`👤 Resolver: ${resolverAddress}`);
+
+        if (!transactionId || !resolverAddress) {
+            return res.status(400).json({
+                error: "Missing required fields",
+                message: "transactionId and resolverAddress are required",
+            });
+        }
+
+        // Step 1: Get order details from smart contract
+        const orderDetails = await getOrderFromContract(orderId);
+        if (!orderDetails) {
+            return res.status(404).json({
+                error: "Order not found",
+                message: `Order ${orderId} does not exist on contract`,
+            });
+        }
+
+        console.log(`📋 Order details:`, {
+            accepted: orderDetails.accepted,
+            amount: orderDetails.amount,
+            recipientUpi: orderDetails.recipientUpiAddress,
+            acceptedTime: orderDetails.acceptedTime,
+        });
+
+        if (!orderDetails.accepted) {
+            return res.status(400).json({
+                error: "Order not accepted",
+                message: "Order must be accepted before fulfillment",
+            });
+        }
+
+        // Step 2: Verify transaction with RazorpayX
+        const transactionDetails = await verifyRazorpayXTransaction(
+            transactionId
+        );
+        if (!transactionDetails) {
+            return res.status(400).json({
+                error: "Transaction verification failed",
+                message: "Could not verify transaction with RazorpayX",
+            });
+        }
+
+        // Step 3: Validate transaction details
+        const validation = validateTransaction(
+            orderDetails,
+            transactionDetails
+        );
+        if (!validation.valid) {
+            return res.status(400).json({
+                error: "Transaction validation failed",
+                message: validation.reason,
+            });
+        }
+
+        // Step 4: Call fulfillOrder on smart contract
+        const fulfillmentResult = await fulfillOrderOnContract(
+            orderId,
+            transactionId
+        );
+        if (!fulfillmentResult.success) {
+            return res.status(500).json({
+                error: "Contract fulfillment failed",
+                message: fulfillmentResult.message,
+            });
+        }
+
+        console.log(`✅ Order ${orderId} fulfilled successfully!`);
+        console.log(
+            `📝 Transaction hash: ${fulfillmentResult.transactionHash}`
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "Order fulfilled successfully",
+            transactionHash: fulfillmentResult.transactionHash,
+            blockNumber: fulfillmentResult.blockNumber,
+        });
+    } catch (error) {
+        console.error("❌ Error fulfilling order:", error);
+        res.status(500).json({
+            error: "Internal server error",
+            message: error.message,
+        });
+    }
+});
+
+/**
+ * Get order details from smart contract
+ */
+async function getOrderFromContract(orderId) {
+    try {
+        const rpcUrl = process.env.RPC_URL;
+        const contractAddress = process.env.CONTRACT_ADDRESS;
+
+        // Create public client for reading blockchain data
+        const publicClient = createPublicClient({
+            chain: {
+                id: 4801,
+                name: "Worldchain Sepolia",
+                network: "worldchain-sepolia",
+                nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+                rpcUrls: {
+                    default: { http: [rpcUrl] },
+                    public: { http: [rpcUrl] },
+                },
+                blockExplorers: {
+                    default: {
+                        name: "Explorer",
+                        url: "https://worldchain-sepolia.explorer.alchemy.com",
+                    },
+                },
+            },
+            transport: http(rpcUrl),
+        });
+
+        // getOrder function ABI
+        const getOrderABI = [
+            {
+                inputs: [
+                    {
+                        internalType: "bytes32",
+                        name: "_orderId",
+                        type: "bytes32",
+                    },
+                ],
+                name: "getOrder",
+                outputs: [
+                    {
+                        components: [
+                            {
+                                internalType: "address",
+                                name: "maker",
+                                type: "address",
+                            },
+                            {
+                                internalType: "address",
+                                name: "taker",
+                                type: "address",
+                            },
+                            {
+                                internalType: "string",
+                                name: "recipientUpiAddress",
+                                type: "string",
+                            },
+                            {
+                                internalType: "uint256",
+                                name: "amount",
+                                type: "uint256",
+                            },
+                            {
+                                internalType: "address",
+                                name: "token",
+                                type: "address",
+                            },
+                            {
+                                internalType: "uint256",
+                                name: "startPrice",
+                                type: "uint256",
+                            },
+                            {
+                                internalType: "uint256",
+                                name: "acceptedPrice",
+                                type: "uint256",
+                            },
+                            {
+                                internalType: "uint256",
+                                name: "endPrice",
+                                type: "uint256",
+                            },
+                            {
+                                internalType: "uint256",
+                                name: "startTime",
+                                type: "uint256",
+                            },
+                            {
+                                internalType: "uint256",
+                                name: "acceptedTime",
+                                type: "uint256",
+                            },
+                            {
+                                internalType: "bool",
+                                name: "accepted",
+                                type: "bool",
+                            },
+                            {
+                                internalType: "bool",
+                                name: "fullfilled",
+                                type: "bool",
+                            },
+                        ],
+                        internalType: "struct OrderProtocol.Order",
+                        name: "",
+                        type: "tuple",
+                    },
+                ],
+                stateMutability: "view",
+                type: "function",
+            },
+        ];
+
+        // Call getOrder function
+        console.log("📞 Calling getOrder with args:", [orderId]);
+        const result = await publicClient.readContract({
+            address: contractAddress,
+            abi: getOrderABI,
+            functionName: "getOrder",
+            args: [orderId],
+        });
+
+        console.log("✅ Contract call successful, raw result:", result);
+
+        // Convert result to readable format
+        return {
+            maker: result.maker,
+            taker: result.taker,
+            recipientUpiAddress: result.recipientUpiAddress,
+            amount: result.amount.toString(), // Convert BigInt to string
+            token: result.token,
+            startPrice: result.startPrice.toString(),
+            acceptedPrice: result.acceptedPrice.toString(),
+            endPrice: result.endPrice.toString(),
+            startTime: Number(result.startTime), // Convert to number for timestamp
+            acceptedTime: Number(result.acceptedTime),
+            accepted: result.accepted,
+            fullfilled: result.fullfilled,
+        };
+    } catch (error) {
+        console.error("Error getting order from contract:", error);
+        return null;
+    }
+}
+
+/**
+ * Verify transaction with RazorpayX API
+ */
+async function verifyRazorpayXTransaction(payoutId) {
+    try {
+        const response = await axios.get(
+            `https://api.razorpay.com/v1/payouts/${payoutId}`,
+            {
+                auth: {
+                    username: process.env.RAZORPAYX_KEY_ID,
+                    password: process.env.RAZORPAYX_KEY_SECRET,
+                },
+                timeout: 30000,
+            }
+        );
+
+        return response.data;
+    } catch (error) {
+        console.error("Error verifying RazorpayX payout:", error);
+        return null;
+    }
+}
+
+/**
+ * Validate transaction details against order requirements
+ */
+function validateTransaction(orderDetails, payoutDetails) {
+    // The order amount on contract is in wei (ETH), but we need to compare with INR
+    // Since the order represents ₹100 as 100 ETH (1:1 ratio for simplicity in this demo)
+    // We can extract the INR amount by taking the integer part of ETH amount
+    const orderAmountWei = BigInt(orderDetails.amount);
+    const orderAmountETH = Number(orderAmountWei) / 1e18; // Convert wei to ETH
+    const expectedAmountINR = Math.floor(orderAmountETH); // Assume 1 ETH = ₹1 for demo
+    const expectedAmountPaise = expectedAmountINR * 100;
+
+    const actualAmountPaise = payoutDetails.amount;
+
+    console.log("💰 Amount validation:");
+    console.log("- Order amount (wei):", orderAmountWei.toString());
+    console.log("- Order amount (ETH):", orderAmountETH);
+    console.log("- Expected INR:", expectedAmountINR);
+    console.log("- Expected paise:", expectedAmountPaise);
+    console.log("- Actual paise:", actualAmountPaise);
+
+    if (actualAmountPaise !== expectedAmountPaise) {
+        return {
+            valid: false,
+            reason: `Amount mismatch: expected ${expectedAmountPaise} paise (₹${expectedAmountINR}), got ${actualAmountPaise} paise (₹${
+                actualAmountPaise / 100
+            })`,
+        };
+    }
+
+    // Check if payout is successful (allow both processed and processing for testing)
+    if (
+        payoutDetails.status !== "processed" &&
+        payoutDetails.status !== "processing"
+    ) {
+        return {
+            valid: false,
+            reason: `Payout not successful: status is ${payoutDetails.status} (expected 'processed' or 'processing')`,
+        };
+    }
+
+    // Check timing - payout should be after order acceptance
+    const payoutTime = payoutDetails.created_at;
+    const acceptedTime = Math.floor(orderDetails.acceptedTime / 1000); // Convert from milliseconds to seconds
+
+    if (payoutTime <= acceptedTime) {
+        return {
+            valid: false,
+            reason: `Payout time (${payoutTime}) is before order acceptance time (${acceptedTime})`,
+        };
+    }
+
+    return { valid: true };
+}
+
+/**
+ * Call fulfillOrder function on smart contract
+ */
+async function fulfillOrderOnContract(orderId, proof) {
+    try {
+        const rpcUrl = process.env.RPC_URL;
+        const contractAddress = process.env.CONTRACT_ADDRESS;
+        const relayerPrivateKey = process.env.RELAYER_PRIVATE_KEY;
+
+        // Chain configuration (copy from existing code)
+        const worldchainSepolia = {
+            id: 4801,
+            name: "Worldchain Sepolia",
+            network: "worldchain-sepolia",
+            nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+            rpcUrls: {
+                default: { http: [rpcUrl] },
+                public: { http: [rpcUrl] },
+            },
+            blockExplorers: {
+                default: {
+                    name: "Explorer",
+                    url: "https://worldchain-sepolia.explorer.alchemy.com",
+                },
+            },
+        };
+
+        // Create account from private key
+        const account = privateKeyToAccount(`0x${relayerPrivateKey}`);
+
+        // Create public client for reading blockchain data
+        const publicClient = createPublicClient({
+            chain: worldchainSepolia,
+            transport: http(rpcUrl),
+        });
+
+        // Create wallet client for sending transactions
+        const walletClient = createWalletClient({
+            account,
+            chain: worldchainSepolia,
+            transport: http(rpcUrl),
+        });
+
+        // fullfillOrder function ABI
+        const fullfillOrderABI = [
+            {
+                inputs: [
+                    {
+                        internalType: "bytes32",
+                        name: "_orderId",
+                        type: "bytes32",
+                    },
+                    {
+                        internalType: "string",
+                        name: "_proof",
+                        type: "string",
+                    },
+                ],
+                name: "fullfillOrder",
+                outputs: [],
+                stateMutability: "nonpayable",
+                type: "function",
+            },
+        ];
+
+        // Estimate gas
+        const gasEstimate = await publicClient.estimateContractGas({
+            address: contractAddress,
+            abi: fullfillOrderABI,
+            functionName: "fullfillOrder",
+            args: [orderId, proof],
+            account: account,
+        });
+
+        console.log(`⛽ Estimated gas for fulfillOrder: ${gasEstimate}`);
+
+        // Write to contract
+        const hash = await walletClient.writeContract({
+            address: contractAddress,
+            abi: fullfillOrderABI,
+            functionName: "fullfillOrder",
+            args: [orderId, proof],
+            gas: gasEstimate + BigInt(10000), // Add some buffer
+            gasPrice: parseGwei("20"),
+        });
+
+        console.log(`📝 Transaction sent: ${hash}`);
+
+        // Wait for transaction confirmation
+        const receipt = await publicClient.waitForTransactionReceipt({ hash });
+
+        console.log(
+            `✅ Transaction confirmed in block: ${receipt.blockNumber}`
+        );
+
+        return {
+            success: true,
+            transactionHash: hash,
+            blockNumber: Number(receipt.blockNumber),
+            gasUsed: Number(receipt.gasUsed),
+        };
+    } catch (error) {
+        console.error("Error calling fulfillOrder on contract:", error);
+        return { success: false, message: error.message };
+    }
+}
 
 module.exports = router;

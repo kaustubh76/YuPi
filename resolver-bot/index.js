@@ -699,8 +699,8 @@ class ResolverBot {
                     tax: payoutResult.tax,
                 });
 
-                // TODO: Optionally notify backend of successful payment
-                // This would be used later for order fulfillment
+                // Step 5: Submit proof to backend for order fulfillment
+                await this.submitProofToBackend(orderId, payoutResult.payoutId);
 
                 return true;
             } else {
@@ -961,6 +961,50 @@ ${separator}
             logger.info("✅ Event listener stopped");
         } catch (error) {
             logger.error("Error stopping listener:", error);
+        }
+    }
+
+    /**
+     * Submit payment proof to backend for order fulfillment verification
+     */
+    async submitProofToBackend(orderId, transactionId) {
+        try {
+            this.logger.info(
+                `📤 Submitting proof to backend for order ${orderId}...`
+            );
+            this.logger.info(`🔗 Transaction ID: ${transactionId}`);
+
+            const response = await axios.post(
+                `${process.env.BACKEND_URL}/api/orders/${orderId}/fulfill`,
+                {
+                    transactionId: transactionId,
+                    resolverAddress: this.wallet.address,
+                },
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    timeout: 30000,
+                }
+            );
+
+            if (response.status === 200) {
+                this.logger.info(`✅ Proof submitted successfully!`);
+                this.logger.info(`📋 Backend response:`, response.data);
+                return true;
+            } else {
+                this.logger.warn(
+                    `⚠️ Unexpected response status: ${response.status}`
+                );
+                return false;
+            }
+        } catch (error) {
+            this.logger.error("❌ Failed to submit proof to backend:", {
+                orderId,
+                transactionId,
+                error: error.message,
+            });
+            return false;
         }
     }
 

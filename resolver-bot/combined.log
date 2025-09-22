@@ -458,3 +458,146 @@
 {"level":"info","message":"📊 Status: processing","service":"resolver-bot","timestamp":"2025-09-22T15:14:42.457Z"}
 {"level":"info","message":"🔗 UTR: Pending","service":"resolver-bot","timestamp":"2025-09-22T15:14:42.458Z"}
 {"level":"info","message":"\n================================================================================\n🎉 PAYMENT SUCCESSFULLY COMPLETED! 🎉\n================================================================================\n📋 Order ID: 0xa81a28f7b5e5bb593b7c53dd54d28ff32591e00fc8d70c7dbb497769df1d6b93\n💰 Amount: ₹100.00 (10000 paise)\n🏦 Recipient UPI: test@bankanc\n🆔 Payout ID: pout_RKh1zwbPL0pq9a\n🔗 UTR/Transaction ID: Processing...\n📊 Status: PROCESSING\n👤 Contact ID: cont_RKh1ykIv5NaHnm\n🏦 Fund Account ID: fa_RKh1zGOQC5DwCn\n💳 Fees: ₹2.36\n📋 Tax: ₹0.36\n⏰ Processed At: 2025-09-22T15:14:42.458Z\n🤖 Processed By: Resolver Bot (0xb862825240fC768515A26D09FAeB9Ab3236Df09e)\n================================================================================\n","service":"resolver-bot","timestamp":"2025-09-22T15:14:42.458Z"}
+{"level":"info","message":"Initializing Resolver Bot...","service":"resolver-bot","timestamp":"2025-09-22T15:30:01.065Z"}
+{"level":"info","message":"🚀 Processing payment for order 0x2e3ca2e75fd1b193a8df070bcc33f03d6aa3edfa0e29fe418d881837e0f6da1c...","service":"resolver-bot","timestamp":"2025-09-22T15:30:01.113Z"}
+{"level":"info","message":"📖 Reading order 0x2e3ca2e75fd1b193a8df070bcc33f03d6aa3edfa0e29fe418d881837e0f6da1c from contract...","service":"resolver-bot","timestamp":"2025-09-22T15:30:01.113Z"}
+{"accepted":true,"amountINR":"100.0","level":"info","message":"📋 Order details:","orderId":"0x2e3ca2e75fd1b193a8df070bcc33f03d6aa3edfa0e29fe418d881837e0f6da1c","recipientUpi":"test@bankname","service":"resolver-bot","taker":"0xb862825240fC768515A26D09FAeB9Ab3236Df09e","timestamp":"2025-09-22T15:30:01.539Z"}
+{"amountINR":100,"amountPaise":10000,"level":"info","message":"💰 Payment details:","orderId":"0x2e3ca2e75fd1b193a8df070bcc33f03d6aa3edfa0e29fe418d881837e0f6da1c","recipientUpi":"test@bankname","service":"resolver-bot","timestamp":"2025-09-22T15:30:01.540Z"}
+{"level":"info","message":"💳 Creating VPA payout for 10000 paise to test@bankname","service":"resolver-bot","timestamp":"2025-09-22T15:30:01.540Z"}
+{"level":"info","message":"📞 Creating contact for order 0x2e3ca2e75fd1b193a8df070bcc33f03d6aa3edfa0e29fe418d881837e0f6da1c (ref: ord_a3edfa0e29fe418d881837e0f6da1c)","service":"resolver-bot","timestamp":"2025-09-22T15:30:01.541Z"}
+{"level":"info","message":"✅ Contact created successfully: cont_RKgypaRWUB7eMz","service":"resolver-bot","timestamp":"2025-09-22T15:30:02.052Z"}
+{"level":"info","message":"👤 Using contact: cont_RKgypaRWUB7eMz","service":"resolver-bot","timestamp":"2025-09-22T15:30:02.053Z"}
+{"level":"info","message":"🏦 Creating fund account for test@bankname...","service":"resolver-bot","timestamp":"2025-09-22T15:30:02.054Z"}
+{"level":"info","message":"Connected to network: unknown (Chain ID: 4801)","service":"resolver-bot","timestamp":"2025-09-22T15:30:02.731Z"}
+{"level":"info","message":"🚨 New order detected! ID: 0xf4086c8eaf480e88d41f333af5095d32fd791e4812cafb4619887236e6ed31fb, Maker: 0x4bB31F2B83F43B2b1d6d7b000ed54f1A9Ff60c35, Amount: 100000000000000000000","service":"resolver-bot","timestamp":"2025-09-22T15:37:59.162Z"}
+{"amount":"100000000000000000000","endPrice":"85000000000000000000","level":"info","maker":"0x4bB31F2B83F43B2b1d6d7b000ed54f1A9Ff60c35","message":"Order details:","service":"resolver-bot","startPrice":"95000000000000000000","timestamp":"2025-09-22T15:37:59.477Z","token":"0x32B9dB3C79340317b5F9A33eD2c599e63380283C"}
+{"level":"info","message":"Price calculation - Start: 95000000000000000000, End: 85000000000000000000, Accepted: 91883903300849392640","service":"resolver-bot","timestamp":"2025-09-22T15:37:59.478Z"}
+{"level":"info","message":"Sending API request to accept order 0xf4086c8eaf480e88d41f333af5095d32fd791e4812cafb4619887236e6ed31fb at price 91883903300849392640","service":"resolver-bot","timestamp":"2025-09-22T15:37:59.480Z"}
+{"level":"info","message":"Making request to: http://localhost:5001/api/orders/0xf4086c8eaf480e88d41f333af5095d32fd791e4812cafb4619887236e6ed31fb/accept","service":"resolver-bot","timestamp":"2025-09-22T15:37:59.480Z"}
+{"acceptedPrice":"91883903300849392640","level":"info","message":"Request payload:","resolverAddress":"0xb862825240fC768515A26D09FAeB9Ab3236Df09e","service":"resolver-bot","timestamp":"2025-09-22T15:37:59.480Z"}
+{"level":"info","message":"✅ Order 0xf4086c8eaf480e88d41f333af5095d32fd791e4812cafb4619887236e6ed31fb accepted successfully via API!","service":"resolver-bot","timestamp":"2025-09-22T15:38:08.886Z"}
+{"level":"info","message":"Transaction Hash: 0x20a7f15ab035255fdd30604191cdda0be67647952bde29001be1ad61e6d6e9f0","service":"resolver-bot","timestamp":"2025-09-22T15:38:08.887Z"}
+{"level":"info","message":"Block Number: 19004032","service":"resolver-bot","timestamp":"2025-09-22T15:38:08.887Z"}
+{"level":"info","message":"Gas Used: 170336","service":"resolver-bot","timestamp":"2025-09-22T15:38:08.888Z"}
+{"level":"info","message":"Order processing completed in 9727ms","service":"resolver-bot","timestamp":"2025-09-22T15:38:08.888Z"}
+{"level":"info","message":"🎉 Successfully accepted order 0xf4086c8eaf480e88d41f333af5095d32fd791e4812cafb4619887236e6ed31fb in 9727ms","service":"resolver-bot","timestamp":"2025-09-22T15:38:08.888Z"}
+{"level":"info","message":"📋 Order 0xf4086c8eaf480e88d41f333af5095d32fd791e4812cafb4619887236e6ed31fb accepted by 0xb862825240fC768515A26D09FAeB9Ab3236Df09e at price 91883903300849392640","service":"resolver-bot","timestamp":"2025-09-22T15:38:09.014Z"}
+{"level":"info","message":"\n📴 Received shutdown signal...","service":"resolver-bot","timestamp":"2025-09-22T15:44:26.790Z"}
+{"level":"info","message":"Initializing Resolver Bot...","service":"resolver-bot","timestamp":"2025-09-22T15:45:41.797Z"}
+{"level":"info","message":"Connected to network: unknown (Chain ID: 4801)","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.077Z"}
+{"level":"info","message":"Wallet balance: 0.2 ETH","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.078Z"}
+{"level":"info","message":"🌐 Setting up callback server on port 3002...","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.078Z"}
+{"level":"info","message":"✅ Callback server running on port 3002","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.080Z"}
+{"level":"info","message":"📡 Registering callback URL: http://localhost:3002/callback/order-accepted","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.081Z"}
+{"level":"info","message":"✅ Callback registered successfully with backend","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.097Z"}
+{"level":"info","message":"Resolver Bot initialized successfully","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.097Z"}
+{"level":"info","message":"Wallet Address: 0xb862825240fC768515A26D09FAeB9Ab3236Df09e","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.097Z"}
+{"level":"info","message":"Contract Address: 0xC3dd62f9EE406b43A2f463b3a59BEcDC1579933b","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.097Z"}
+{"level":"info","message":"Backend URL: http://localhost:5001","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.097Z"}
+{"level":"info","message":"Callback Server: http://localhost:3002","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.098Z"}
+{"level":"info","message":"RazorpayX Key ID: rzp_test_RKgUYMcFfhOJnh","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.098Z"}
+{"level":"info","message":"RazorpayX configured: ✅","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.098Z"}
+{"level":"info","message":"🎧 Starting to listen for OrderCreated events...","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.098Z"}
+{"level":"info","message":"✅ Bot is now actively listening for events","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.099Z"}
+{"level":"info","message":"🚀 Resolver Bot is now running 24x7!","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.099Z"}
+{"level":"info","message":"Press Ctrl+C to stop the bot","service":"resolver-bot","timestamp":"2025-09-22T15:45:43.099Z"}
+{"level":"info","message":"Initializing Resolver Bot...","service":"resolver-bot","timestamp":"2025-09-22T15:49:46.461Z"}
+{"level":"info","message":"Connected to network: unknown (Chain ID: 4801)","service":"resolver-bot","timestamp":"2025-09-22T15:49:48.430Z"}
+{"level":"info","message":"Initializing Resolver Bot...","service":"resolver-bot","timestamp":"2025-09-22T15:50:36.147Z"}
+{"level":"info","message":"Connected to network: unknown (Chain ID: 4801)","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.477Z"}
+{"level":"info","message":"Wallet balance: 0.2 ETH","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.479Z"}
+{"level":"info","message":"🌐 Setting up callback server on port 3002...","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.480Z"}
+{"level":"info","message":"✅ Callback server running on port 3002","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.487Z"}
+{"level":"info","message":"📡 Registering callback URL: http://localhost:3002/callback/order-accepted","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.488Z"}
+{"level":"info","message":"✅ Callback registered successfully with backend","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.500Z"}
+{"level":"info","message":"Resolver Bot initialized successfully","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.500Z"}
+{"level":"info","message":"Wallet Address: 0xb862825240fC768515A26D09FAeB9Ab3236Df09e","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.500Z"}
+{"level":"info","message":"Contract Address: 0xC3dd62f9EE406b43A2f463b3a59BEcDC1579933b","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.500Z"}
+{"level":"info","message":"Backend URL: http://localhost:5001","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.501Z"}
+{"level":"info","message":"Callback Server: http://localhost:3002","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.501Z"}
+{"level":"info","message":"RazorpayX Key ID: rzp_test_RKgUYMcFfhOJnh","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.501Z"}
+{"level":"info","message":"RazorpayX configured: ✅","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.501Z"}
+{"level":"info","message":"🎧 Starting to listen for OrderCreated events...","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.501Z"}
+{"level":"info","message":"✅ Bot is now actively listening for events","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.503Z"}
+{"level":"info","message":"🚀 Resolver Bot is now running 24x7!","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.503Z"}
+{"level":"info","message":"Press Ctrl+C to stop the bot","service":"resolver-bot","timestamp":"2025-09-22T15:50:37.503Z"}
+{"level":"info","message":"📡 Received callback: ORDER_ACCEPTED for order 0xf4086c8eaf480e88d41f333af5095d32fd791e4812cafb4619887236e6ed31fb","service":"resolver-bot","timestamp":"2025-09-22T15:51:23.287Z"}
+{"level":"info","message":"🎯 Processing callback for our accepted order 0xf4086c8eaf480e88d41f333af5095d32fd791e4812cafb4619887236e6ed31fb","service":"resolver-bot","timestamp":"2025-09-22T15:51:23.288Z"}
+{"level":"info","message":"🚀 Processing payment for order 0xf4086c8eaf480e88d41f333af5095d32fd791e4812cafb4619887236e6ed31fb...","service":"resolver-bot","timestamp":"2025-09-22T15:51:24.288Z"}
+{"level":"info","message":"📖 Reading order 0xf4086c8eaf480e88d41f333af5095d32fd791e4812cafb4619887236e6ed31fb from contract...","service":"resolver-bot","timestamp":"2025-09-22T15:51:24.290Z"}
+{"accepted":true,"amountINR":"100.0","level":"info","message":"📋 Order details:","orderId":"0xf4086c8eaf480e88d41f333af5095d32fd791e4812cafb4619887236e6ed31fb","recipientUpi":"test123@bank123","service":"resolver-bot","taker":"0xb862825240fC768515A26D09FAeB9Ab3236Df09e","timestamp":"2025-09-22T15:51:24.614Z"}
+{"level":"warn","message":"⚠️ Order 0xf4086c8eaf480e88d41f333af5095d32fd791e4812cafb4619887236e6ed31fb is already fulfilled","service":"resolver-bot","timestamp":"2025-09-22T15:51:24.614Z"}
+{"level":"info","message":"🚨 New order detected! ID: 0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b, Maker: 0x4bB31F2B83F43B2b1d6d7b000ed54f1A9Ff60c35, Amount: 100000000000000000000","service":"resolver-bot","timestamp":"2025-09-22T15:54:23.085Z"}
+{"amount":"100000000000000000000","endPrice":"80000000000000000000","level":"info","maker":"0x4bB31F2B83F43B2b1d6d7b000ed54f1A9Ff60c35","message":"Order details:","service":"resolver-bot","startPrice":"90000000000000000000","timestamp":"2025-09-22T15:54:23.390Z","token":"0x32B9dB3C79340317b5F9A33eD2c599e63380283C"}
+{"level":"info","message":"Price calculation - Start: 90000000000000000000, End: 80000000000000000000, Accepted: 84815346648456941568","service":"resolver-bot","timestamp":"2025-09-22T15:54:23.390Z"}
+{"level":"info","message":"Sending API request to accept order 0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b at price 84815346648456941568","service":"resolver-bot","timestamp":"2025-09-22T15:54:23.390Z"}
+{"level":"info","message":"Making request to: http://localhost:5001/api/orders/0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b/accept","service":"resolver-bot","timestamp":"2025-09-22T15:54:23.390Z"}
+{"acceptedPrice":"84815346648456941568","level":"info","message":"Request payload:","resolverAddress":"0xb862825240fC768515A26D09FAeB9Ab3236Df09e","service":"resolver-bot","timestamp":"2025-09-22T15:54:23.390Z"}
+{"level":"info","message":"📡 Received callback: ORDER_ACCEPTED for order 0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b","service":"resolver-bot","timestamp":"2025-09-22T15:54:32.109Z"}
+{"level":"info","message":"🎯 Processing callback for our accepted order 0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b","service":"resolver-bot","timestamp":"2025-09-22T15:54:32.111Z"}
+{"level":"info","message":"✅ Order 0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b accepted successfully via API!","service":"resolver-bot","timestamp":"2025-09-22T15:54:32.113Z"}
+{"level":"info","message":"Transaction Hash: 0x3cc3f1cdd5db8441e1b56d06d30f942393e2d43a33cb3b0712f78109f4124527","service":"resolver-bot","timestamp":"2025-09-22T15:54:32.114Z"}
+{"level":"info","message":"Block Number: 19004523","service":"resolver-bot","timestamp":"2025-09-22T15:54:32.114Z"}
+{"level":"info","message":"Gas Used: 170336","service":"resolver-bot","timestamp":"2025-09-22T15:54:32.114Z"}
+{"level":"info","message":"Order processing completed in 9029ms","service":"resolver-bot","timestamp":"2025-09-22T15:54:32.114Z"}
+{"level":"info","message":"🎉 Successfully accepted order 0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b in 9029ms","service":"resolver-bot","timestamp":"2025-09-22T15:54:32.114Z"}
+{"level":"info","message":"🚀 Processing payment for order 0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b...","service":"resolver-bot","timestamp":"2025-09-22T15:54:33.112Z"}
+{"level":"info","message":"📖 Reading order 0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b from contract...","service":"resolver-bot","timestamp":"2025-09-22T15:54:33.113Z"}
+{"accepted":true,"amountINR":"100.0","level":"info","message":"📋 Order details:","orderId":"0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b","recipientUpi":"test@bankaddress","service":"resolver-bot","taker":"0xb862825240fC768515A26D09FAeB9Ab3236Df09e","timestamp":"2025-09-22T15:54:33.524Z"}
+{"amountINR":100,"amountPaise":10000,"level":"info","message":"💰 Payment details:","orderId":"0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b","recipientUpi":"test@bankaddress","service":"resolver-bot","timestamp":"2025-09-22T15:54:33.525Z"}
+{"level":"info","message":"💳 Creating VPA payout for 10000 paise to test@bankaddress","service":"resolver-bot","timestamp":"2025-09-22T15:54:33.527Z"}
+{"level":"info","message":"📞 Creating contact for order 0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b (ref: ord_eed04af56434b31ab85e6564e0c07b)","service":"resolver-bot","timestamp":"2025-09-22T15:54:33.533Z"}
+{"level":"info","message":"📋 Order 0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b accepted by 0xb862825240fC768515A26D09FAeB9Ab3236Df09e at price 84815346648456941568","service":"resolver-bot","timestamp":"2025-09-22T15:54:33.858Z"}
+{"level":"info","message":"✅ Contact created successfully: cont_RKhi7EZGJB2ui2","service":"resolver-bot","timestamp":"2025-09-22T15:54:34.142Z"}
+{"level":"info","message":"👤 Using contact: cont_RKhi7EZGJB2ui2","service":"resolver-bot","timestamp":"2025-09-22T15:54:34.142Z"}
+{"level":"info","message":"🏦 Creating fund account for test@bankaddress...","service":"resolver-bot","timestamp":"2025-09-22T15:54:34.142Z"}
+{"level":"info","message":"✅ Fund account created: fa_RKhi7j8udcM4A7","service":"resolver-bot","timestamp":"2025-09-22T15:54:34.624Z"}
+{"level":"info","message":"🏦 Using fund account: fa_RKhi7j8udcM4A7","service":"resolver-bot","timestamp":"2025-09-22T15:54:34.625Z"}
+{"level":"info","message":"📤 Creating payout with fund account fa_RKhi7j8udcM4A7...","service":"resolver-bot","timestamp":"2025-09-22T15:54:34.626Z"}
+{"level":"info","message":"✅ VPA payout created successfully!","service":"resolver-bot","timestamp":"2025-09-22T15:54:36.170Z"}
+{"level":"info","message":"💰 Payout ID: pout_RKhi8b5Jof494i","service":"resolver-bot","timestamp":"2025-09-22T15:54:36.170Z"}
+{"level":"info","message":"🏦 Fund Account ID: fa_RKhi7j8udcM4A7","service":"resolver-bot","timestamp":"2025-09-22T15:54:36.170Z"}
+{"level":"info","message":"📊 Status: processing","service":"resolver-bot","timestamp":"2025-09-22T15:54:36.171Z"}
+{"level":"info","message":"🔗 UTR: Pending","service":"resolver-bot","timestamp":"2025-09-22T15:54:36.171Z"}
+{"level":"info","message":"\n================================================================================\n🎉 PAYMENT SUCCESSFULLY COMPLETED! 🎉\n================================================================================\n📋 Order ID: 0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b\n💰 Amount: ₹100.00 (10000 paise)\n🏦 Recipient UPI: test@bankaddress\n🆔 Payout ID: pout_RKhi8b5Jof494i\n🔗 UTR/Transaction ID: Processing...\n📊 Status: PROCESSING\n👤 Contact ID: cont_RKhi7EZGJB2ui2\n🏦 Fund Account ID: fa_RKhi7j8udcM4A7\n💳 Fees: ₹2.36\n📋 Tax: ₹0.36\n⏰ Processed At: 2025-09-22T15:54:36.171Z\n🤖 Processed By: Resolver Bot (0xb862825240fC768515A26D09FAeB9Ab3236Df09e)\n================================================================================\n","service":"resolver-bot","timestamp":"2025-09-22T15:54:36.171Z"}
+{"level":"info","message":"📤 Submitting proof to backend for order 0xaf8108ce81fe92b31114442ae3323226a5eed04af56434b31ab85e6564e0c07b...","service":"resolver-bot","timestamp":"2025-09-22T15:54:36.171Z"}
+{"level":"info","message":"🔗 Transaction ID: pout_RKhi8b5Jof494i","service":"resolver-bot","timestamp":"2025-09-22T15:54:36.172Z"}
+{"level":"info","message":"✅ Proof submitted successfully!","service":"resolver-bot","timestamp":"2025-09-22T15:54:43.709Z"}
+{"blockNumber":19004529,"level":"info","message":"📋 Backend response: Order fulfilled successfully","service":"resolver-bot","success":true,"timestamp":"2025-09-22T15:54:43.709Z","transactionHash":"0x512e4fab7382cc860427801a15f0b2e681f554c62276cb96601d1abc455ad2c9"}
+{"level":"info","message":"🚨 New order detected! ID: 0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826, Maker: 0x4bB31F2B83F43B2b1d6d7b000ed54f1A9Ff60c35, Amount: 250000000000000000000","service":"resolver-bot","timestamp":"2025-09-22T16:03:05.152Z"}
+{"amount":"250000000000000000000","endPrice":"85000000000000000000","level":"info","maker":"0x4bB31F2B83F43B2b1d6d7b000ed54f1A9Ff60c35","message":"Order details:","service":"resolver-bot","startPrice":"95000000000000000000","timestamp":"2025-09-22T16:03:05.452Z","token":"0x32B9dB3C79340317b5F9A33eD2c599e63380283C"}
+{"level":"info","message":"Price calculation - Start: 95000000000000000000, End: 85000000000000000000, Accepted: 90872290330897500160","service":"resolver-bot","timestamp":"2025-09-22T16:03:05.452Z"}
+{"level":"info","message":"Sending API request to accept order 0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826 at price 90872290330897500160","service":"resolver-bot","timestamp":"2025-09-22T16:03:05.452Z"}
+{"level":"info","message":"Making request to: http://localhost:5001/api/orders/0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826/accept","service":"resolver-bot","timestamp":"2025-09-22T16:03:05.452Z"}
+{"acceptedPrice":"90872290330897500160","level":"info","message":"Request payload:","resolverAddress":"0xb862825240fC768515A26D09FAeB9Ab3236Df09e","service":"resolver-bot","timestamp":"2025-09-22T16:03:05.452Z"}
+{"level":"info","message":"📡 Received callback: ORDER_ACCEPTED for order 0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826","service":"resolver-bot","timestamp":"2025-09-22T16:03:13.165Z"}
+{"level":"info","message":"🎯 Processing callback for our accepted order 0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826","service":"resolver-bot","timestamp":"2025-09-22T16:03:13.166Z"}
+{"level":"info","message":"✅ Order 0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826 accepted successfully via API!","service":"resolver-bot","timestamp":"2025-09-22T16:03:13.170Z"}
+{"level":"info","message":"Transaction Hash: 0xdd0883ccdde50c6a1de5069d8b2e1dfe0b97eceda0e5a1d305e179b5619b54d0","service":"resolver-bot","timestamp":"2025-09-22T16:03:13.170Z"}
+{"level":"info","message":"Block Number: 19004784","service":"resolver-bot","timestamp":"2025-09-22T16:03:13.170Z"}
+{"level":"info","message":"Gas Used: 170336","service":"resolver-bot","timestamp":"2025-09-22T16:03:13.170Z"}
+{"level":"info","message":"Order processing completed in 8019ms","service":"resolver-bot","timestamp":"2025-09-22T16:03:13.170Z"}
+{"level":"info","message":"🎉 Successfully accepted order 0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826 in 8019ms","service":"resolver-bot","timestamp":"2025-09-22T16:03:13.170Z"}
+{"level":"info","message":"🚀 Processing payment for order 0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826...","service":"resolver-bot","timestamp":"2025-09-22T16:03:14.167Z"}
+{"level":"info","message":"📖 Reading order 0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826 from contract...","service":"resolver-bot","timestamp":"2025-09-22T16:03:14.167Z"}
+{"accepted":true,"amountINR":"250.0","level":"info","message":"📋 Order details:","orderId":"0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826","recipientUpi":"test@banksamkit","service":"resolver-bot","taker":"0xb862825240fC768515A26D09FAeB9Ab3236Df09e","timestamp":"2025-09-22T16:03:14.548Z"}
+{"amountINR":250,"amountPaise":25000,"level":"info","message":"💰 Payment details:","orderId":"0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826","recipientUpi":"test@banksamkit","service":"resolver-bot","timestamp":"2025-09-22T16:03:14.549Z"}
+{"level":"info","message":"💳 Creating VPA payout for 25000 paise to test@banksamkit","service":"resolver-bot","timestamp":"2025-09-22T16:03:14.549Z"}
+{"level":"info","message":"📞 Creating contact for order 0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826 (ref: ord_a083cf4e7363539d46d527bf2c2826)","service":"resolver-bot","timestamp":"2025-09-22T16:03:14.549Z"}
+{"level":"info","message":"📋 Order 0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826 accepted by 0xb862825240fC768515A26D09FAeB9Ab3236Df09e at price 90872290330897500160","service":"resolver-bot","timestamp":"2025-09-22T16:03:14.947Z"}
+{"level":"info","message":"✅ Contact created successfully: cont_RKhrHxZPfaTzgP","service":"resolver-bot","timestamp":"2025-09-22T16:03:15.183Z"}
+{"level":"info","message":"👤 Using contact: cont_RKhrHxZPfaTzgP","service":"resolver-bot","timestamp":"2025-09-22T16:03:15.183Z"}
+{"level":"info","message":"🏦 Creating fund account for test@banksamkit...","service":"resolver-bot","timestamp":"2025-09-22T16:03:15.183Z"}
+{"level":"info","message":"✅ Fund account created: fa_RKhrIdxNP7WGRU","service":"resolver-bot","timestamp":"2025-09-22T16:03:15.866Z"}
+{"level":"info","message":"🏦 Using fund account: fa_RKhrIdxNP7WGRU","service":"resolver-bot","timestamp":"2025-09-22T16:03:15.867Z"}
+{"level":"info","message":"📤 Creating payout with fund account fa_RKhrIdxNP7WGRU...","service":"resolver-bot","timestamp":"2025-09-22T16:03:15.867Z"}
+{"level":"info","message":"✅ VPA payout created successfully!","service":"resolver-bot","timestamp":"2025-09-22T16:03:17.183Z"}
+{"level":"info","message":"💰 Payout ID: pout_RKhrJTc5d62lyv","service":"resolver-bot","timestamp":"2025-09-22T16:03:17.183Z"}
+{"level":"info","message":"🏦 Fund Account ID: fa_RKhrIdxNP7WGRU","service":"resolver-bot","timestamp":"2025-09-22T16:03:17.184Z"}
+{"level":"info","message":"📊 Status: processing","service":"resolver-bot","timestamp":"2025-09-22T16:03:17.184Z"}
+{"level":"info","message":"🔗 UTR: Pending","service":"resolver-bot","timestamp":"2025-09-22T16:03:17.184Z"}
+{"level":"info","message":"\n================================================================================\n🎉 PAYMENT SUCCESSFULLY COMPLETED! 🎉\n================================================================================\n📋 Order ID: 0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826\n💰 Amount: ₹250.00 (25000 paise)\n🏦 Recipient UPI: test@banksamkit\n🆔 Payout ID: pout_RKhrJTc5d62lyv\n🔗 UTR/Transaction ID: Processing...\n📊 Status: PROCESSING\n👤 Contact ID: cont_RKhrHxZPfaTzgP\n🏦 Fund Account ID: fa_RKhrIdxNP7WGRU\n💳 Fees: ₹2.36\n📋 Tax: ₹0.36\n⏰ Processed At: 2025-09-22T16:03:17.184Z\n🤖 Processed By: Resolver Bot (0xb862825240fC768515A26D09FAeB9Ab3236Df09e)\n================================================================================\n","service":"resolver-bot","timestamp":"2025-09-22T16:03:17.184Z"}
+{"level":"info","message":"📤 Submitting proof to backend for order 0x8bd24f709c0324c8688c056c3b5cba8e07a083cf4e7363539d46d527bf2c2826...","service":"resolver-bot","timestamp":"2025-09-22T16:03:17.184Z"}
+{"level":"info","message":"🔗 Transaction ID: pout_RKhrJTc5d62lyv","service":"resolver-bot","timestamp":"2025-09-22T16:03:17.184Z"}
+{"level":"info","message":"✅ Proof submitted successfully!","service":"resolver-bot","timestamp":"2025-09-22T16:03:23.211Z"}
+{"blockNumber":19004789,"level":"info","message":"📋 Backend response: Order fulfilled successfully","service":"resolver-bot","success":true,"timestamp":"2025-09-22T16:03:23.212Z","transactionHash":"0x3e77951224e55ee93c6ff41138db5c0a83eff154dfa6c9462d3c57f28e5915e4"}
