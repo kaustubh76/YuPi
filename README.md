@@ -187,7 +187,7 @@ MONGODB_URI=mongodb://localhost:27017/order-protocol
 # Blockchain
 RELAYER_PRIVATE_KEY=your_relayer_private_key
 CONTRACT_ADDRESS=0xC3dd62f9EE406b43A2f463b3a59BEcDC1579933b
-WORLD_RPC_URL=https://worldchain-sepolia.g.alchemy.com/v2/your_key
+RPC_URL=https://sepolia.gateway.tenderly.co
 
 # RazorpayX API
 RAZORPAYX_KEY_ID=rzp_test_your_key_id
@@ -199,14 +199,14 @@ RAZORPAYX_KEY_SECRET=your_secret_key
 # API Configuration
 NEXT_PUBLIC_API_URL=http://localhost:5001
 NEXT_PUBLIC_CONTRACT_ADDRESS=0xC3dd62f9EE406b43A2f463b3a59BEcDC1579933b
-NEXT_PUBLIC_WORLD_RPC_URL=https://worldchain-sepolia.g.alchemy.com/v2/your_key
+NEXT_PUBLIC_RPC_URL=https://sepolia.gateway.tenderly.co
 ```
 
 ### Resolver Bot Configuration (`.env`)
 ```env
 # Resolver Configuration
 PRIVATE_KEY=your_resolver_private_key
-RPC_URL=https://worldchain-sepolia.g.alchemy.com/v2/your_key
+RPC_URL=https://sepolia.gateway.tenderly.co
 CONTRACT_ADDRESS=0xC3dd62f9EE406b43A2f463b3a59BEcDC1579933b
 BACKEND_URL=http://localhost:5001
 

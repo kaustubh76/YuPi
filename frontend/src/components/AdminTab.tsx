@@ -631,12 +631,12 @@ export default function AdminTab() {
 
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <h4 className="font-medium text-blue-800 mb-2">Quick Add - Known Tokens</h4>
-              <p className="text-sm text-blue-700 mb-3">MockUSDC (for testing): 0x32B9dB3C79340317b5F9A33eD2c599e63380283C</p>
+              <p className="text-sm text-blue-700 mb-3">USDC Token: 0x32B9dB3C79340317b5F9A33eD2c599e63380283C</p>
               <button
                 onClick={() => setTokenForm({ address: '0x32B9dB3C79340317b5F9A33eD2c599e63380283C' })}
                 className="text-blue-600 hover:text-blue-800 text-sm font-medium"
               >
-                Fill MockUSDC Address
+                Fill USDC Address
               </button>
             </div>
 

@@ -5,11 +5,11 @@ import { CONTRACTS } from './contracts'
 import { isAddress, parseUnits, formatUnits, Address } from 'viem'
 import { useMemo, useState, useCallback, useEffect } from 'react'
 
-// Common tokens for testing
+// Common tokens - Deployed Contracts
 export const COMMON_TOKENS = [
   {
     address: '0x32B9dB3C79340317b5F9A33eD2c599e63380283C' as const,
-    name: 'Mock USDC',
+    name: 'USDC',
     symbol: 'USDC',
     decimals: 6
   },

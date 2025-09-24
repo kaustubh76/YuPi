@@ -24,7 +24,7 @@ export default function CreateOrder({ onOrderCreated }: CreateOrderProps) {
   // Form state
   const [formData, setFormData] = useState({
     amount: '',
-    token: COMMON_TOKENS[0].address, // Default to MockUSDC
+    token: COMMON_TOKENS[0].address, // Default to USDC
     startPrice: '',
     endPrice: '',
     recipientUpiAddress: ''

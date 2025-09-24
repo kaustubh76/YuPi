@@ -48,11 +48,29 @@ const connectDB = async () => {
 // Connect to database
 connectDB();
 
+// Import services
+const YellowNodeService = require('./services/YellowNodeService');
+
+// Initialize Yellow Node Service
+const yellowNodeService = new YellowNodeService({
+    clearnodeUrl: process.env.YELLOW_CLEARNODE_URL,
+    backendPrivateKey: process.env.BACKEND_SIGNER_PRIVATE_KEY,
+    participantAddress: process.env.PARTICIPANT_ADDRESS,
+    applicationAddress: process.env.APPLICATION_ADDRESS
+});
+
+// Make Yellow Node service available to routes
+app.set('yellowNodeService', yellowNodeService);
+
 // Import routes
 const orderRoutes = require("./routes/orders");
+const yellowRoutes = require("./routes/yellow");
+const yellowNodeRoutes = require("./routes/yellowNode");
 
 // Use routes
 app.use("/api/orders", orderRoutes);
+app.use("/api/yellow", yellowRoutes);
+app.use("/api/yellow-node", yellowNodeRoutes);
 
 // Health check endpoint
 app.get("/health", (req, res) => {
@@ -78,9 +96,25 @@ app.use("*", (req, res) => {
 
 const PORT = process.env.PORT || 5001;
 
-app.listen(PORT, () => {
+// Initialize Yellow Node Service
+const initializeYellowNode = async () => {
+    try {
+        console.log('🟡 Initializing Yellow Node Service...');
+        await yellowNodeService.initialize();
+        console.log('✅ Yellow Node Service initialized successfully');
+    } catch (error) {
+        console.error('❌ Yellow Node Service initialization failed:', error);
+        // Don't exit the process - continue without Yellow Network
+        console.warn('⚠️ Server continuing without Yellow Network functionality');
+    }
+};
+
+app.listen(PORT, async () => {
     console.log(`Server running on port ${PORT}`);
     console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
+    
+    // Initialize Yellow Node Service after server starts
+    await initializeYellowNode();
 });
 
 module.exports = app;

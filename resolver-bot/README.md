@@ -32,7 +32,7 @@ The resolver bot follows this flow:
    Edit `.env` file with your configuration:
    ```
    PRIVATE_KEY=your_resolver_private_key
-   RPC_URL=https://worldchain-sepolia.g.alchemy.com/v2/your_api_key
+   RPC_URL=https://sepolia.gateway.tenderly.co
    CONTRACT_ADDRESS=0xC3dd62f9EE406b43A2f463b3a59BEcDC1579933b
    BACKEND_URL=http://localhost:5001
    RAZORPAYX_KEY_ID=rzp_test_your_key_id

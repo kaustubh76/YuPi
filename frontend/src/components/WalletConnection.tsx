@@ -2,7 +2,7 @@
 
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { useAccount, useBalance, useChainId, useSwitchChain } from 'wagmi'
-import { worldchainSepolia } from './Providers'
+import { sepolia } from 'viem/chains'
 
 export function WalletConnection() {
   const { address, isConnected } = useAccount()
@@ -12,14 +12,13 @@ export function WalletConnection() {
     address: address,
   })
 
-  const isCorrectNetwork = chainId === worldchainSepolia.id
-  // Always show ETH as symbol for Worldchain Sepolia
+  const isCorrectNetwork = chainId === sepolia.id
   const balanceFormatted = balance
-    ? `${parseFloat(balance.formatted).toFixed(4)} ETH`
+    ? `${parseFloat(balance.formatted).toFixed(4)} ${balance.symbol}`
     : '0.0000 ETH'
 
   const handleSwitchNetwork = () => {
-    switchChain({ chainId: worldchainSepolia.id })
+    switchChain({ chainId: sepolia.id })
   }
 
   return (
@@ -33,7 +32,7 @@ export function WalletConnection() {
             onClick={handleSwitchNetwork}
             className="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600 transition-colors"
           >
-            Switch to Worldchain Sepolia
+            Switch to Sepolia
           </button>
         </div>
       )}
@@ -42,7 +41,7 @@ export function WalletConnection() {
       {isConnected && isCorrectNetwork && (
         <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
           <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-          <span className="text-green-700 text-sm font-medium">Worldchain Sepolia</span>
+          <span className="text-green-700 text-sm font-medium">Sepolia Testnet</span>
         </div>
       )}
 

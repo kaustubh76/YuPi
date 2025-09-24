@@ -90,11 +90,11 @@ async function signalResolverOrderAccepted(orderId, resolverAddress, details) {
     }
 }
 
-// Define Worldchain Sepolia chain
-const worldchainSepolia = {
-    id: 4801,
-    name: "Worldchain Sepolia",
-    network: "worldchain-sepolia",
+// Define Sepolia testnet chain
+const sepolia = {
+    id: 11155111,
+    name: "Sepolia",
+    network: "sepolia",
     nativeCurrency: {
         decimals: 18,
         name: "Ether",
@@ -103,12 +103,12 @@ const worldchainSepolia = {
     rpcUrls: {
         default: {
             http: [
-                "https://worldchain-sepolia.g.alchemy.com/v2/ydzpyjQ8ltFGNlU9MwB0q",
+                "https://sepolia.gateway.tenderly.co",
             ],
         },
         public: {
             http: [
-                "https://worldchain-sepolia.g.alchemy.com/v2/ydzpyjQ8ltFGNlU9MwB0q",
+                "https://sepolia.gateway.tenderly.co",
             ],
         },
     },
@@ -501,7 +501,7 @@ router.post("/:orderId/accept", async (req, res) => {
         // Set up blockchain connection with relayer's private key using viem
         const rpcUrl =
             process.env.RPC_URL ||
-            "https://worldchain-sepolia.g.alchemy.com/v2/ydzpyjQ8ltFGNlU9MwB0q";
+            "https://sepolia.gateway.tenderly.co";
         const relayerPrivateKey =
             process.env.RELAYER_PRIVATE_KEY ||
             "6c1db0c528e7cac4202419249bc98d3df647076707410041e32f6e9080906bfb";
@@ -514,14 +514,14 @@ router.post("/:orderId/accept", async (req, res) => {
 
         // Create public client for reading blockchain data
         const publicClient = createPublicClient({
-            chain: worldchainSepolia,
+            chain: sepolia,
             transport: http(rpcUrl),
         });
 
         // Create wallet client for sending transactions
         const walletClient = createWalletClient({
             account,
-            chain: worldchainSepolia,
+            chain: sepolia,
             transport: http(rpcUrl),
         });
 
@@ -773,9 +773,9 @@ async function getOrderFromContract(orderId) {
         // Create public client for reading blockchain data
         const publicClient = createPublicClient({
             chain: {
-                id: 4801,
-                name: "Worldchain Sepolia",
-                network: "worldchain-sepolia",
+                id: 11155111,
+                name: "Sepolia",
+                network: "sepolia",
                 nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
                 rpcUrls: {
                     default: { http: [rpcUrl] },
@@ -784,7 +784,7 @@ async function getOrderFromContract(orderId) {
                 blockExplorers: {
                     default: {
                         name: "Explorer",
-                        url: "https://worldchain-sepolia.explorer.alchemy.com",
+                        url: "https://sepolia.etherscan.io",
                     },
                 },
             },
@@ -996,10 +996,10 @@ async function fulfillOrderOnContract(orderId, proof) {
         const relayerPrivateKey = process.env.RELAYER_PRIVATE_KEY;
 
         // Chain configuration (copy from existing code)
-        const worldchainSepolia = {
-            id: 4801,
-            name: "Worldchain Sepolia",
-            network: "worldchain-sepolia",
+        const sepolia = {
+            id: 11155111,
+            name: "Sepolia",
+            network: "sepolia",
             nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
             rpcUrls: {
                 default: { http: [rpcUrl] },
@@ -1008,7 +1008,7 @@ async function fulfillOrderOnContract(orderId, proof) {
             blockExplorers: {
                 default: {
                     name: "Explorer",
-                    url: "https://worldchain-sepolia.explorer.alchemy.com",
+                    url: "https://sepolia.etherscan.io",
                 },
             },
         };
@@ -1018,14 +1018,14 @@ async function fulfillOrderOnContract(orderId, proof) {
 
         // Create public client for reading blockchain data
         const publicClient = createPublicClient({
-            chain: worldchainSepolia,
+            chain: sepolia,
             transport: http(rpcUrl),
         });
 
         // Create wallet client for sending transactions
         const walletClient = createWalletClient({
             account,
-            chain: worldchainSepolia,
+            chain: sepolia,
             transport: http(rpcUrl),
         });
 

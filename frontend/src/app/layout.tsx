@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Order Protocol Dashboard",
-  description: "Decentralized order matching protocol for Worldchain",
+  description: "Decentralized order matching protocol with Yellow Network integration",
 };
 
 export default function RootLayout({

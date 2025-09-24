@@ -1,0 +1,33 @@
+{"level":"info","message":"🟡 Yellow Network Resolver Bot initialized","service":"yellow-resolver","timestamp":"2025-09-24T21:00:52.176Z"}
+{"level":"info","message":"🟡 REAL Yellow Network ERC-7824 Service initialized","service":"yellow-network","timestamp":"2025-09-24T21:00:52.051Z"}
+{"level":"info","message":"📡 ClearNode: wss://clearnet.yellow.com/ws","service":"yellow-network","timestamp":"2025-09-24T21:00:52.052Z"}
+{"level":"info","message":"👤 Participant: undefined","service":"yellow-network","timestamp":"2025-09-24T21:00:52.052Z"}
+{"level":"info","message":"📱 Application: undefined","service":"yellow-network","timestamp":"2025-09-24T21:00:52.053Z"}
+{"level":"info","message":"👤 User Address: 0x1234567890123456789012345678901234567890","service":"yellow-network","timestamp":"2025-09-24T21:00:52.053Z"}
+{"level":"info","message":"🟡 REAL Yellow Network ERC-7824 Service initialized","service":"yellow-network","timestamp":"2025-09-24T21:00:52.175Z"}
+{"level":"info","message":"📡 ClearNode: wss://clearnet.yellow.com/ws","service":"yellow-network","timestamp":"2025-09-24T21:00:52.176Z"}
+{"level":"info","message":"👤 Participant: undefined","service":"yellow-network","timestamp":"2025-09-24T21:00:52.176Z"}
+{"level":"info","message":"📱 Application: undefined","service":"yellow-network","timestamp":"2025-09-24T21:00:52.176Z"}
+{"level":"info","message":"👤 User Address: null","service":"yellow-network","timestamp":"2025-09-24T21:00:52.176Z"}
+{"level":"info","message":"🟡 REAL Yellow Network ERC-7824 Service initialized","service":"yellow-network","timestamp":"2025-09-24T21:05:04.750Z"}
+{"level":"info","message":"🟡 Yellow Network Resolver Bot initialized","service":"yellow-resolver","timestamp":"2025-09-24T21:05:04.891Z"}
+{"level":"info","message":"📡 ClearNode: wss://clearnet.yellow.com/ws","service":"yellow-network","timestamp":"2025-09-24T21:05:04.751Z"}
+{"level":"info","message":"👤 Participant: undefined","service":"yellow-network","timestamp":"2025-09-24T21:05:04.751Z"}
+{"level":"info","message":"📱 Application: undefined","service":"yellow-network","timestamp":"2025-09-24T21:05:04.751Z"}
+{"level":"info","message":"👤 User Address: 0x1234567890123456789012345678901234567890","service":"yellow-network","timestamp":"2025-09-24T21:05:04.751Z"}
+{"level":"info","message":"🟡 REAL Yellow Network ERC-7824 Service initialized","service":"yellow-network","timestamp":"2025-09-24T21:05:04.890Z"}
+{"level":"info","message":"📡 ClearNode: wss://clearnet.yellow.com/ws","service":"yellow-network","timestamp":"2025-09-24T21:05:04.890Z"}
+{"level":"info","message":"👤 Participant: undefined","service":"yellow-network","timestamp":"2025-09-24T21:05:04.890Z"}
+{"level":"info","message":"📱 Application: undefined","service":"yellow-network","timestamp":"2025-09-24T21:05:04.890Z"}
+{"level":"info","message":"👤 User Address: null","service":"yellow-network","timestamp":"2025-09-24T21:05:04.891Z"}
+{"level":"info","message":"🟡 REAL Yellow Network ERC-7824 Service initialized","service":"yellow-network","timestamp":"2025-09-24T21:30:57.816Z"}
+{"level":"info","message":"🟡 Yellow Network Resolver Bot initialized","service":"yellow-resolver","timestamp":"2025-09-24T21:30:57.922Z"}
+{"level":"info","message":"📡 ClearNode: wss://clearnet.yellow.com/ws","service":"yellow-network","timestamp":"2025-09-24T21:30:57.816Z"}
+{"level":"info","message":"👤 Participant: undefined","service":"yellow-network","timestamp":"2025-09-24T21:30:57.817Z"}
+{"level":"info","message":"📱 Application: undefined","service":"yellow-network","timestamp":"2025-09-24T21:30:57.817Z"}
+{"level":"info","message":"👤 User Address: 0x1234567890123456789012345678901234567890","service":"yellow-network","timestamp":"2025-09-24T21:30:57.817Z"}
+{"level":"info","message":"🟡 REAL Yellow Network ERC-7824 Service initialized","service":"yellow-network","timestamp":"2025-09-24T21:30:57.922Z"}
+{"level":"info","message":"📡 ClearNode: wss://clearnet.yellow.com/ws","service":"yellow-network","timestamp":"2025-09-24T21:30:57.922Z"}
+{"level":"info","message":"👤 Participant: undefined","service":"yellow-network","timestamp":"2025-09-24T21:30:57.922Z"}
+{"level":"info","message":"📱 Application: undefined","service":"yellow-network","timestamp":"2025-09-24T21:30:57.922Z"}
+{"level":"info","message":"👤 User Address: null","service":"yellow-network","timestamp":"2025-09-24T21:30:57.922Z"}

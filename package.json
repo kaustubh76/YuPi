@@ -1,0 +1,30 @@
+{
+  "name": "newdelhitest",
+  "version": "1.0.0",
+  "description": "**A decentralized protocol enabling seamless crypto-to-UPI payments with automated order fulfillment and dispute resolution.**",
+  "main": "test-contract-call.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaustubh76/NewDelhiTest.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/kaustubh76/NewDelhiTest/issues"
+  },
+  "homepage": "https://github.com/kaustubh76/NewDelhiTest#readme",
+  "dependencies": {
+    "@erc7824/nitrolite": "^0.3.0",
+    "ethers": "^6.15.0",
+    "winston": "^3.17.0",
+    "ws": "^8.18.3"
+  }
+}

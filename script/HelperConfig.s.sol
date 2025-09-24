@@ -27,6 +27,8 @@ contract HelperConfig is Script {
             activeNetworkConfig = getOrCreateAnvilNetworkConfig();
         } else if (block.chainid == 4801) {
             activeNetworkConfig = getWorldSepoliaNetworkConfig();
+        } else if (block.chainid == 8453) {
+            activeNetworkConfig = getBaseMainnetNetworkConfig();
         } else {
             revert HelperConfig__ChainIdNotSupported();
         }
@@ -54,6 +56,16 @@ contract HelperConfig is Script {
             _relayerAddress: RELAYER_ADDRESS,
             _maxFullfillmentTime: MAX_FULLFILLMENT_TIME,
             _resolverFee: RESOLVER_FEE
+        });
+    }
+
+    function getBaseMainnetNetworkConfig() internal view returns (NetworkConfig memory _baseMainnetNetworkConfig) {
+        _baseMainnetNetworkConfig = NetworkConfig({
+            _deployerKey: vm.envUint("PRIVATE_KEY"),
+            _maxOrderTime: 86400, // 24 hours for production
+            _relayerAddress: vm.envAddress("RELAYER_ADDRESS"),
+            _maxFullfillmentTime: 3600, // 1 hour for production
+            _resolverFee: 250 // 2.5% fee for production
         });
     }
 }

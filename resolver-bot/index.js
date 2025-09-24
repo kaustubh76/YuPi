@@ -5,6 +5,7 @@ const path = require("path");
 const axios = require("axios");
 const express = require("express");
 const { v4: uuidv4 } = require("uuid");
+const YellowNitroliteResolverBot = require('./YellowNitroliteResolverBot');
 require("dotenv").config();
 
 // Configure logger
@@ -1051,7 +1052,105 @@ ${separator}
 }
 
 // Create and start the bot
-const resolverBot = new ResolverBot();
-resolverBot.start();
+const YellowNetworkResolverBot = require('./YellowNetworkResolverBot');
 
-module.exports = ResolverBot;
+async function startEnhancedBot() {
+    try {
+        const resolverBot = new ResolverBot();
+        const yellowBot = new YellowNetworkResolverBot(resolverBot);
+        
+        // Initialize Yellow Network integration
+        const yellowInitialized = await yellowBot.initialize();
+        
+        if (yellowInitialized) {
+            logger.info('🟡 Starting Enhanced Resolver Bot with Yellow Network integration');
+            
+            // Override the original processOrderPayment method
+            const originalProcessOrderPayment = resolverBot.processOrderPayment.bind(resolverBot);
+            resolverBot.processOrderPayment = async (orderId) => {
+                return await yellowBot.processOrderWithYellow(orderId);
+            };
+            
+            // Add cleanup handler
+            process.on('SIGINT', async () => {
+                logger.info('🛑 Gracefully shutting down Enhanced Resolver Bot...');
+                await yellowBot.cleanup();
+                process.exit(0);
+            });
+        } else {
+            logger.info('🔶 Starting Standard Resolver Bot (Yellow Network disabled)');
+        }
+        
+        // Start the bot
+        await resolverBot.start();
+        
+        // Log Yellow Network status
+        const status = yellowBot.getYellowStatus();
+        logger.info('🟡 Yellow Network Status:', status);
+        
+    } catch (error) {
+        logger.error('❌ Failed to start Enhanced Resolver Bot:', error);
+        process.exit(1);
+    }
+}
+
+// Initialize and start Yellow Nitrolite Resolver Bot
+async function startYellowNitroliteResolverBot() {
+    try {
+        logger.info('🟡 Starting Yellow Nitrolite Resolver Bot...');
+        
+        const yellowBot = new YellowNitroliteResolverBot({
+            clearnodeUrl: process.env.YELLOW_CLEARNODE_URL,
+            resolverPrivateKey: process.env.PRIVATE_KEY,
+            backendUrl: process.env.BACKEND_URL
+        });
+        
+        // Initialize the bot
+        await yellowBot.initialize();
+        
+        // Setup event listeners for monitoring
+        yellowBot.on('orderAccepted', (data) => {
+            logger.info('🤝 Yellow Network order accepted:', data);
+        });
+        
+        yellowBot.on('paymentCompleted', (data) => {
+            logger.info('💰 Yellow Network payment completed:', data);
+        });
+        
+        yellowBot.on('orderCompleted', (data) => {
+            logger.info('🎉 Yellow Network order completed:', data);
+        });
+        
+        // Setup graceful shutdown
+        process.on('SIGTERM', async () => {
+            logger.info('🛑 Shutting down Yellow Nitrolite Resolver Bot...');
+            await yellowBot.shutdown();
+            process.exit(0);
+        });
+        
+        process.on('SIGINT', async () => {
+            logger.info('🛑 Shutting down Yellow Nitrolite Resolver Bot...');
+            await yellowBot.shutdown();
+            process.exit(0);
+        });
+        
+        logger.info('✅ Yellow Nitrolite Resolver Bot started successfully');
+        
+    } catch (error) {
+        logger.error('❌ Failed to start Yellow Nitrolite Resolver Bot:', error);
+        process.exit(1);
+    }
+}
+
+// Check if Yellow Network is enabled
+const yellowNetworkEnabled = process.env.ENABLE_YELLOW_NETWORK === 'true';
+
+if (yellowNetworkEnabled) {
+    // Start Yellow Nitrolite Resolver Bot (Speed-First architecture)
+    startYellowNitroliteResolverBot();
+} else {
+    // Start the traditional enhanced bot
+    startEnhancedBot();
+}
+
+module.exports = { ResolverBot, YellowNitroliteResolverBot };

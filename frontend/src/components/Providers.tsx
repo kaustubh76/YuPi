@@ -10,34 +10,12 @@ import {
   QueryClientProvider,
   QueryClient,
 } from '@tanstack/react-query'
-import { defineChain } from 'viem'
-
-// Define Worldchain Sepolia chain using viem's defineChain with multiple RPC endpoints
-export const worldchainSepolia = defineChain({
-  id: 4801,
-  name: 'Worldchain Sepolia',
-  nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 },
-  rpcUrls: {
-    default: { 
-      http: [
-        'https://worldchain-sepolia.gateway.tenderly.co',
-        'https://worldchain-sepolia.g.alchemy.com/v2/demo', // Backup RPC
-      ] 
-    },
-  },
-  blockExplorers: {
-    default: {
-      name: 'Worldscan',
-      url: 'https://worldchain-sepolia.explorer.caldera.xyz/',
-    },
-  },
-  testnet: true,
-})
+import { mainnet, sepolia, polygon, arbitrum, base } from 'viem/chains'
 
 const config = getDefaultConfig({
   appName: 'Order Protocol',
   projectId: process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID || 'e0e2f0c4b3d3f5a5b5f6a8b1c4d5e7f9',
-  chains: [worldchainSepolia],
+  chains: [base, mainnet, sepolia, polygon, arbitrum],
   ssr: true,
 })
 
